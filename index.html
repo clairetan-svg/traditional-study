@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中医师承学习工作台</title>
+<style>
+:root{
+  --paper:#f6f1e7; --card:#fffdf7; --ink:#2c2620; --muted:#8a7f6d;
+  --line:#e4d9c6; --accent:#a63a2e; --accent-soft:#f3e3dd;
+  --jade:#3f6b52; --jade-soft:#e4ede7; --gold:#b8892f; --gold-soft:#f7eed8;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;
+}
+h1,h2,h3,.serif{font-family:"Songti SC","Noto Serif SC","SimSun",serif;font-weight:600}
+h1{margin:0;font-size:26px;letter-spacing:1px}
+h2{margin:0;font-size:17px}
+h3{margin:0;font-size:15px}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:228px;flex:0 0 228px;background:#26211b;color:#efe6d8;
+  padding:24px 14px;position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;gap:4px;z-index:40;
+}
+.logo{font-family:"Songti SC","Noto Serif SC",serif;font-size:20px;letter-spacing:3px;padding:0 10px;margin-bottom:2px}
+.logo small{display:block;font-family:inherit;font-size:10px;letter-spacing:2px;color:#a99a86;margin-top:4px}
+.side-sep{height:1px;background:rgba(255,255,255,.1);margin:14px 8px}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  background:none;border:0;color:#cfc3b1;font-size:14px;cursor:pointer;text-align:left;width:100%;
+}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-btn.active{background:var(--accent);color:#fff}
+.nav-btn .ico{width:18px;text-align:center;opacity:.9}
+.side-foot{margin-top:auto;font-size:11px;color:#8d7f6d;line-height:1.8;padding:0 10px}
+main{flex:1;min-width:0;padding:26px 34px 70px;max-width:1320px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}
+.topbar .sub{color:var(--muted);font-size:12px;margin-top:4px}
+#top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 2px rgba(70,50,20,.05)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.btn{
+  border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;
+  cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.btn:hover{border-color:#cbbda5;background:#fbf7ee}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#8f3026}
+.btn.ghost{background:transparent}
+.btn.tiny{padding:4px 10px;font-size:12px;border-radius:7px}
+.btn.danger{color:var(--accent);border-color:#e7c8c2}
+.btn.danger:hover{background:var(--accent-soft)}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;padding:0 2px;font-size:inherit}
+.hero{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:18px;
+  background:linear-gradient(120deg,#fffdf7 0%,#fbf3e6 100%);
+  border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin-bottom:16px;
+}
+.hero-kicker{color:var(--accent);font-size:12px;letter-spacing:2px;margin-bottom:6px}
+.hero-sub{color:var(--muted);font-size:13px;margin:8px 0 0}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.alert{
+  background:var(--gold-soft);border:1px solid #e9d9ad;color:#6d5418;
+  padding:10px 14px;border-radius:10px;margin-bottom:16px;font-size:13px;
+}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat .label{font-size:12px;color:var(--muted)}
+.stat .value{font-family:"Songti SC","Noto Serif SC",serif;font-size:28px;line-height:1.2;margin-top:6px}
+.stat .value small{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+.stat .foot{font-size:11px;color:var(--muted);margin-top:4px}
+.mini-bar{height:6px;background:#eee7da;border-radius:6px;overflow:hidden;margin-top:10px}
+.mini-bar i{display:block;height:100%;background:var(--jade);border-radius:6px}
+.track-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.track-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.track-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.track-title{display:flex;align-items:center;gap:8px;font-family:"Songti SC",serif;font-size:17px}
+.track-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.donut{width:84px;height:84px;flex:0 0 84px}
+.donut-text{font-family:"Songti SC",serif;font-size:19px;fill:var(--ink)}
+.track-bars{display:flex;flex-direction:column;gap:9px}
+.tb-row{display:grid;grid-template-columns:1fr 120px 42px;gap:10px;align-items:center;font-size:12.5px}
+.tb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-track{height:6px;background:#eee7da;border-radius:6px;overflow:hidden}
+.tb-track i{display:block;height:100%;border-radius:6px}
+.tb-pct{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.grid-2{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.tag{
+  display:inline-block;font-size:11px;padding:1px 8px;border-radius:20px;
+  background:var(--accent-soft);color:var(--accent);white-space:nowrap;
+}
+.tag.lineage{background:var(--jade-soft);color:var(--jade)}
+.due-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.due-item:last-child{border-bottom:0}
+.due-actions{display:flex;gap:6px;flex:0 0 auto}
+.due-title{font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:26px 0;font-size:13px}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:9px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{
+  border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 14px;
+  cursor:pointer;font-size:12.5px;color:var(--muted);
+}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.subject-card{margin-bottom:14px;padding:0;overflow:hidden}
+.subject-head{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:16px 20px;flex-wrap:wrap}
+.subject-left{min-width:220px;flex:1}
+.subject-name{font-family:"Songti SC",serif;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.subject-meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:14px;flex-wrap:wrap}
+.subject-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.progress-wrap{width:150px}
+.progress-num{font-family:"Songti SC",serif;font-size:20px;text-align:right;min-width:56px}
+.subject-body{border-top:1px solid var(--line);background:#fffcf5;padding:8px 20px 16px}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.table td{padding:9px 8px;border-bottom:1px solid #f1e9db;vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table input[type=number]{width:56px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.table input[type=date]{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px}
+.table select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px}
+.mastery{display:flex;align-items:center;gap:8px;min-width:150px}
+.mastery input[type=range]{width:90px;accent-color:var(--jade)}
+.mastery span{font-size:12px;color:var(--muted);width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.row-actions{display:flex;gap:4px;justify-content:flex-end}
+.log-table td{font-size:12.5px}
+.log-content{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-detail-val{padding:7px 0;font-size:14px;line-height:1.75;word-break:break-word}
+.week-nav{display:flex;align-items:center;gap:12px;margin:14px 0}
+.week-nav .range{font-family:"Songti SC",serif;font-size:16px}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.sum-box{background:#fbf6ec;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sum-box .label{font-size:11px;color:var(--muted)}
+.sum-box .value{font-family:"Songti SC",serif;font-size:22px;margin-top:2px}
+.sum-box .value small{font-size:12px;color:var(--muted);font-family:inherit}
+.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.notes-grid label span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.notes-grid textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;resize:vertical;min-height:110px}
+.auto-summary{white-space:pre-wrap;font-size:13px;line-height:1.9;background:#fbf6ec;border:1px dashed #e0d2b8;border-radius:10px;padding:14px 16px}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;
+}
+.field textarea{resize:vertical}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none!important}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.settings-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.modal-mask{
+  position:fixed;inset:0;background:rgba(40,32,22,.42);display:flex;align-items:center;
+  justify-content:center;padding:16px;z-index:100;
+}
+.modal{
+  background:var(--card);border-radius:16px;width:100%;max-width:520px;max-height:90vh;
+  overflow:auto;box-shadow:0 18px 50px rgba(40,30,15,.25);border:1px solid var(--line);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:18px}
+.modal-close{background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;padding:0 4px}
+.modal-body{padding:18px 22px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:#fffdf8}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:#2c2620;color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.note-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px dashed var(--line);border-radius:8px}
+.note-row:last-child{border-bottom:0}
+.note-row.overdue{background:#fdf3ef}
+.note-row.today{background:#f6f0e2}
+.note-date{display:flex;align-items:center;gap:8px;min-width:150px;flex-wrap:wrap}
+.note-date b{font-family:"Songti SC",serif;font-size:15px}
+.note-date .wd{font-size:12px;color:var(--muted)}
+.note-subject{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:14px;font-weight:600;letter-spacing:.2px;
+  padding:3px 11px;border-radius:999px;line-height:1.5;border:1px solid transparent;
+}
+.note-subject::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;opacity:.7}
+.note-subject.c0{background:#e8f2ec;border-color:#c3d8ca;color:#2f5a45}
+.note-subject.c1{background:#e7effa;border-color:#c5d6ec;color:#2c4a7a}
+.note-subject.c2{background:#f7efdc;border-color:#e5d4ae;color:#7a5a1c}
+.note-subject.c3{background:#f1ebf8;border-color:#dccfea;color:#57407f}
+.note-subject.c4{background:#fbece7;border-color:#eecdc4;color:#8b4132}
+.note-subject.c5{background:#edf0f1;border-color:#d3dee0;color:#41545c}
+.note-subject.c6{background:#faeaf1;border-color:#eed2df;color:#7d3557}
+.note-subject.c7{background:#fdeee1;border-color:#f0d6b9;color:#8b5220}
+.note-subject.c8{background:#e4f3f2;border-color:#c0dedb;color:#1f5f59}
+.note-subject.c9{background:#f3ebdf;border-color:#e0d0b8;color:#614a2c}
+.note-subject.c10{background:#e8f4e9;border-color:#c9e0cb;color:#33633c}
+.note-subject.c11{background:#f1efec;border-color:#ddd6cc;color:#6b6257}
+.subj-progress-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 26px}
+.subj-progress{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.subj-progress .note-subject{min-width:112px;justify-content:center;font-size:13px;padding:3px 9px}
+.subj-progress input[type=range]{flex:1;min-width:60px;cursor:pointer}
+.subj-pct{font-family:"Songti SC",serif;font-size:14px;min-width:40px;text-align:right}
+@media (max-width:760px){.subj-progress-grid{grid-template-columns:1fr}}
+.note-actions{display:flex;gap:8px;flex-wrap:wrap}
+.note-toggle{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--muted);transition:.15s}
+.note-toggle:hover{border-color:#cbbda5}
+.note-toggle.done{background:var(--jade-soft);border-color:#b9d0c0;color:var(--jade);font-weight:600}
+.note-toggle .chk{margin-right:5px}
+.quarter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quarter-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.quarter-card.done{background:var(--jade-soft);border-color:#b9d0c0}
+.quarter-card.due{border-color:#e3b7ae;background:#fdf5f2}
+.q-title{font-family:"Songti SC",serif;font-size:15px}
+.q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.q-status{font-size:12px;color:var(--muted)}
+.holiday-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.holiday-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:flex-end}
+.holiday-add .field{margin:0}
+.holiday-add input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+/* 伤寒论条文背诵 */
+.nav-badge{margin-left:auto;min-width:18px;text-align:center;background:var(--accent-soft);color:var(--accent);border-radius:9px;font-size:11px;padding:1px 6px;line-height:14px}
+.nav-btn.active .nav-badge{background:#fff;color:var(--accent)}
+.rc-ta{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-family:"Songti SC","Noto Serif SC",serif;font-size:15px;line-height:1.9;resize:vertical;min-height:92px}
+.rc-note{flex:1 1 220px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fff}
+.rc-due-item{padding:12px 0;border-bottom:1px dashed var(--line)}
+.rc-due-item:last-child{border-bottom:0}
+.rc-due-meta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.rc-due-meta b{font-family:"Songti SC",serif;font-size:14px;color:var(--accent)}
+.rc-text{font-family:"Songti SC","Noto Serif SC",serif;font-size:16px;line-height:1.95;margin:0;color:#3a352c;transition:color .2s}
+.rc-clip.masked .rc-text{color:transparent;text-shadow:0 0 14px rgba(44,38,32,.6);user-select:none}
+.rc-grade{display:flex;gap:8px;margin-top:8px}
+.rc-grade button{flex:1}
+.rc-grade .g-good{color:#3f6b52;border-color:#b9d0c0;background:#f2f8f4}
+.rc-grade .g-hard{color:#8a6a3c;border-color:#e5d4ae;background:#fdf7ec}
+.rc-grade .g-fail{color:var(--accent);border-color:#e7c8c2;background:#fdf3ef}
+.rc-item{border-bottom:1px dashed var(--line);padding:2px 0}
+.rc-item:last-child{border-bottom:0}
+.rc-item summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;padding:9px 0}
+.rc-item summary::-webkit-details-marker{display:none}
+.rc-no{font-family:"Songti SC",serif;font-size:12.5px;color:var(--muted);flex:0 0 auto}
+.rc-preview{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.rc-next{font-size:11.5px;color:var(--muted);flex:0 0 auto;white-space:nowrap}
+.rc-detail{padding:0 0 12px}
+.rc-full{font-family:"Songti SC","Noto Serif SC",serif;font-size:15px;line-height:1.9;margin:8px 0 6px}
+/* 云同步 */
+.cloud-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cloud-row input{flex:1 1 200px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fff}
+.cloud-status{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+.cloud-status b{color:var(--jade)}
+.cloud-guide{margin-top:14px;border:1px dashed #e0d2b8;border-radius:10px;padding:0 14px;background:#fdfaf3}
+.cloud-guide summary{cursor:pointer;padding:10px 0;font-size:12.5px;color:var(--muted)}
+.cloud-guide pre{white-space:pre-wrap;word-break:break-all;background:#fbf6ec;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11px;line-height:1.7;overflow:auto;font-family:Consolas,monospace}
+@media (max-width:1020px){.quarter-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.quarter-grid{grid-template-columns:1fr}.note-row{flex-direction:column;align-items:flex-start}.note-actions{width:100%}.note-toggle{flex:1;text-align:center}}
+@media (max-width:1020px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.track-grid,.settings-grid,.notes-grid{grid-template-columns:1fr}
+  .summary-grid{grid-template-columns:repeat(2,1fr)}
+  main{padding:20px 16px 100px}
+}
+@media (max-width:860px){
+  .app{display:block}
+  .sidebar{
+    position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;
+    flex-direction:row;gap:2px;padding:8px 6px;overflow-x:auto;
+    border-top:1px solid rgba(255,255,255,.12);
+  }
+  .logo,.side-foot,.side-sep{display:none}
+  .nav-btn{flex-direction:column;gap:2px;justify-content:center;padding:7px 8px;font-size:11px;min-width:56px}
+  .nav-btn .ico{font-size:15px}
+  .hero{flex-direction:column;align-items:flex-start;padding:20px}
+  .subject-head{padding:14px 16px}
+  .subject-body{padding:6px 14px 14px}
+  .progress-wrap{width:110px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">杏林拾光<small>师承 · 学习工作台</small></div>
+    <div class="side-sep"></div>
+    <button class="nav-btn active" data-view="dashboard" onclick="setView('dashboard')"><span class="ico">◎</span>总览</button>
+    <button class="nav-btn" data-view="subjects" onclick="setView('subjects')"><span class="ico">▤</span>科目章节</button>
+    <button class="nav-btn" data-view="review" onclick="setView('review')"><span class="ico">↻</span>复习提醒</button>
+    <button class="nav-btn" data-view="recite" onclick="setView('recite')"><span class="ico">☰</span>条文背诵<span class="nav-badge" id="recite-nav-badge" style="display:none">0</span></button>
+    <button class="nav-btn" data-view="logs" onclick="setView('logs')"><span class="ico">✎</span>学习记录</button>
+    <button class="nav-btn" data-view="summary" onclick="setView('summary')"><span class="ico">◷</span>学习总结</button>
+    <button class="nav-btn" data-view="notes" onclick="setView('notes')"><span class="ico">✍</span>师承笔记</button>
+    <button class="nav-btn" data-view="videoplan" onclick="setView('videoplan')"><span class="ico">▶</span>学习规划</button>
+    <button class="nav-btn" data-view="settings" onclick="setView('settings')"><span class="ico">⚙</span>设置</button>
+    <div class="side-foot">数据保存在本机浏览器<br>记得定期导出备份</div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 id="page-title">总览</h1>
+        <div class="sub" id="page-sub"></div>
+      </div>
+      <div id="top-actions"></div>
+    </div>
+    <section id="view"></section>
+  </main>
+</div>
+<div id="modal-root"></div>
+<div id="toast" class="toast"></div>
+<script>
+/* ============ 基础工具 ============ */
+const STORE_KEY = 'tcm_workbench_v1';
+const TRACK_EXAM = '师承学习';
+const TRACK_LINEAGE = '经典经方学习';
+const TRACKS = [TRACK_EXAM, TRACK_LINEAGE];
+const STATUSES = ['未开始', '学习中', '已学完', '已掌握'];
+const LOG_TYPES = ['新学', '复习', '背诵', '跟诊', '其他'];
+const NOTE_SUBJECTS = ['中医基础理论', '中医诊断学', '中药学', '方剂学', '中医内科学',
+  '中医外科学', '中医妇科学', '中医儿科学', '针灸学', '黄帝内经', '温病学'];
+const NOTE_SUBJECT_COLORS = ['#6f9a83', '#5b7fb0', '#b58a3c', '#8a6cb0', '#b56a52',
+  '#69848c', '#b56584', '#b8793a', '#4f908a', '#8a7050', '#5a8f63'];
+const INTERVALS = [1, 2, 4, 7, 15, 30, 60];
+const NOTE_START = '2024-10-01';
+const NOTE_END = '2027-09-30';
+const WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+function uid(){ return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
+function pad(n){ return String(n).padStart(2, '0'); }
+function toDateStr(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayStr(){ return toDateStr(new Date()); }
+function parseD(s){ const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(s, n){ const d = parseD(s); d.setDate(d.getDate() + n); return toDateStr(d); }
+function diffDays(a, b){ return Math.round((parseD(b) - parseD(a)) / 86400000); }
+function weekStartStr(s){ const d = parseD(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return toDateStr(d); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtMin(m){
+  m = Math.round(Number(m) || 0);
+  if (m < 60) return m + ' 分钟';
+  const h = Math.floor(m / 60), r = m % 60;
+  return h + ' 小时' + (r ? ' ' + r + ' 分' : '');
+}
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function num(v, d){ const n = Number(v); return isNaN(n) ? (d || 0) : n; }
+function selOptions(arr, selected){
+  return arr.map(x => '<option value="' + esc(x) + '"' + (x === selected ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+}
+function trackTag(track){
+  return '<span class="tag ' + (track === TRACK_LINEAGE ? 'lineage' : '') + '">' + esc(track) + '</span>';
+}
+
+/* ============ 初始数据 ============ */
+let state = null;
+let view = 'dashboard';
+let subjectFilter = '全部';
+let logFilter = '本周';
+let summaryOffset = 0;
+let noteMonth = '';
+let noteDatesCache = null;
+let fileHandle = null;
+let filePermissionGranted = false;
+const expanded = new Set();
+
+function seed(){
+  const subjects = [];
+  const chapters = [];
+  function add(name, track, weight, chs){
+    const s = { id: uid(), name: name, track: track, weight: weight, planDate: '', note: '', createdAt: todayStr() };
+    subjects.push(s);
+    (chs || []).forEach(function(n){
+      chapters.push({ id: uid(), subjectId: s.id, name: n, weight: 3, mastery: 0, status: '未开始',
+        reviewCount: 0, lastStudy: null, nextReview: null, note: '' });
+    });
+  }
+  add('中医基础理论', TRACK_EXAM, 100, ['绪论','阴阳五行','藏象','气血津液','经络','体质','病因','病机','防治原则']);
+  add('中医诊断学', TRACK_EXAM, 90, ['望诊','闻诊','问诊','切诊','八纲辨证','病因辨证','气血津液辨证','脏腑辨证','六经辨证','卫气营血辨证','三焦辨证']);
+  add('中药学', TRACK_EXAM, 90, ['中药总论','解表药','清热药','泻下药','祛风湿药','化湿药','利水渗湿药','温里药','理气药','消食药','驱虫药','止血药','活血化瘀药','化痰止咳平喘药','安神药','平肝息风药','开窍药','补虚药','收涩药','涌吐药','攻毒杀虫止痒药','拔毒化腐生肌药']);
+  add('方剂学', TRACK_EXAM, 90, ['方剂总论','解表剂','泻下剂','和解剂','清热剂','祛暑剂','温里剂','表里双解剂','补益剂','固涩剂','安神剂','开窍剂','理气剂','理血剂','治风剂','治燥剂','祛湿剂','祛痰剂','消食剂','驱虫剂']);
+  add('中医内科学', TRACK_EXAM, 100, ['肺系病证','心系病证','脾胃系病证','肝胆系病证','肾系病证','气血津液病证','肢体经络病证']);
+  add('针灸学', TRACK_EXAM, 80, ['经络总论','腧穴总论','十二经脉与腧穴','奇经八脉与腧穴','刺灸法','针灸治疗总论','内科病证','妇儿科病证','皮外伤科病证','五官科病证']);
+  add('内经', TRACK_EXAM, 60, ['养生学说','阴阳五行学说','藏象学说','经脉学说','病机学说','诊法与治则','素问选读','灵枢选读']);
+  add('伤寒论', TRACK_EXAM, 70, ['太阳病篇','阳明病篇','少阳病篇','太阴病篇','少阴病篇','厥阴病篇','霍乱病篇','阴阳易差后劳复篇']);
+  add('金匮要略', TRACK_EXAM, 60, ['脏腑经络先后病','痉湿暍病','百合狐惑阴阳毒病','疟病','中风历节病','血痹虚劳病','肺痿肺痈咳嗽上气病','奔豚气病','胸痹心痛短气病','腹满寒疝宿食病','痰饮咳嗽病','消渴小便不利淋病','水气病','黄疸病','惊悸吐衄下血胸满瘀血病','呕吐哕下利病','妇人妊娠病','妇人产后病','妇人杂病']);
+  add('温病学', TRACK_EXAM, 50, ['温病总论','卫气营血辨证','三焦辨证','风温','春温','暑温','湿温','伏暑','秋燥','大头瘟','烂喉痧']);
+  add('临床跟诊', TRACK_LINEAGE, 100, ['跟诊记录整理','常见病辨证思路','处方用药观察','医患沟通']);
+  add('医案学习', TRACK_LINEAGE, 80, ['老师医案精读','自己的医案复盘','经典医案对比']);
+  add('脉诊舌诊', TRACK_LINEAGE, 80, ['脉象实操','舌象辨识','四诊合参']);
+  add('针灸手法', TRACK_LINEAGE, 70, ['进针手法','补泻手法','灸法与拔罐','常见病配穴']);
+  add('方药心得', TRACK_LINEAGE, 80, ['老师常用方','药对与剂量','加减思路']);
+  add('养生功法', TRACK_LINEAGE, 50, ['站桩与八段锦','起居调摄','食疗']);
+  return {
+    version: 1, subjects: subjects, chapters: chapters, logs: [],
+    checkins: {}, dailyNotes: {}, weeklyNotes: {},
+    noteChecks: {}, quarterChecks: {}, holidayRanges: defaultHolidayRanges(),
+    videoProgress: {},
+    reciteItems: [],
+    settings: { name: '', dailyGoal: 90, examDate: '', notify: false },
+    lastNotify: '', createdAt: todayStr()
+  };
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.subjects) || !Array.isArray(s.chapters)) return null;
+    s.logs = Array.isArray(s.logs) ? s.logs : [];
+    s.checkins = s.checkins || {};
+    s.dailyNotes = s.dailyNotes || {};
+    s.weeklyNotes = s.weeklyNotes || {};
+    s.noteChecks = s.noteChecks || {};
+    s.quarterChecks = s.quarterChecks || {};
+    s.videoProgress = s.videoProgress || {};
+    s.reciteItems = Array.isArray(s.reciteItems) ? s.reciteItems : [];
+    if (!Array.isArray(s.holidayRanges)) s.holidayRanges = defaultHolidayRanges();
+    s.settings = Object.assign({ name: '', dailyGoal: 90, examDate: '', notify: false }, s.settings || {});
+    return migrateTracks(s);
+  } catch (e) { return null; }
+}
+/* 旧轨道名迁移：师承考试 → 师承学习，老师传承 → 经典经方学习 */
+function migrateTracks(s){
+  if (!s) return s;
+  if (Array.isArray(s.subjects)) {
+    s.subjects.forEach(function(x){
+      if (x.track === '师承考试') x.track = TRACK_EXAM;
+      else if (x.track === '老师传承') x.track = TRACK_LINEAGE;
+    });
+  }
+  if (Array.isArray(s.logs)) {
+    s.logs.forEach(function(l){
+      if (l.track === '老师传承') l.track = TRACK_LINEAGE;
+    });
+  }
+  return s;
+}
+function save(){
+  state.savedAt = Date.now();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch (e) { toast('保存失败：浏览器存储不可用'); }
+  scheduleFileWrite();
+  scheduleCloudPush();
+}
+
+/* ============ 派生计算 ============ */
+function subjectById(id){ return state.subjects.find(function(s){ return s.id === id; }); }
+function chapterById(id){ return state.chapters.find(function(c){ return c.id === id; }); }
+function chaptersOf(subjectId){ return state.chapters.filter(function(c){ return c.subjectId === subjectId; }); }
+function subjectProgress(subjectId){
+  const cs = chaptersOf(subjectId);
+  if (!cs.length) return 0;
+  let sw = 0, sm = 0;
+  cs.forEach(function(c){ sw += c.weight; sm += c.weight * c.mastery; });
+  return sw ? sm / sw : 0;
+}
+function trackProgress(track){
+  const ss = state.subjects.filter(function(s){ return s.track === track && chaptersOf(s.id).length; });
+  if (!ss.length) return 0;
+  let sw = 0, sm = 0;
+  ss.forEach(function(s){ sw += s.weight; sm += s.weight * subjectProgress(s.id); });
+  return sw ? sm / sw : 0;
+}
+function overallProgress(){
+  const ss = state.subjects.filter(function(s){ return chaptersOf(s.id).length; });
+  if (!ss.length) return 0;
+  let sw = 0, sm = 0;
+  ss.forEach(function(s){ sw += s.weight; sm += s.weight * subjectProgress(s.id); });
+  return sw ? sm / sw : 0;
+}
+function dueChapters(){
+  const t = todayStr();
+  return state.chapters.filter(function(c){ return c.nextReview && c.nextReview <= t && c.status !== '已掌握'; })
+    .sort(function(a, b){ return String(a.nextReview).localeCompare(String(b.nextReview)); });
+}
+function upcomingChapters(days){
+  const t = todayStr(), end = addDays(t, days);
+  return state.chapters.filter(function(c){ return c.nextReview && c.nextReview > t && c.nextReview <= end && c.status !== '已掌握'; })
+    .sort(function(a, b){ return String(a.nextReview).localeCompare(String(b.nextReview)); });
+}
+function minutesOn(date){ return state.logs.filter(function(l){ return l.date === date; }).reduce(function(a, l){ return a + num(l.minutes); }, 0); }
+function todayMinutes(){ return minutesOn(todayStr()); }
+function isChecked(date){ return !!state.checkins[date] || minutesOn(date) > 0; }
+function streak(){
+  let n = 0, d = todayStr();
+  if (!isChecked(d)) { d = addDays(d, -1); if (!isChecked(d)) return 0; }
+  while (isChecked(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
+function weekLogs(offset){
+  const start = addDays(weekStartStr(todayStr()), offset * 7);
+  const end = addDays(start, 6);
+  return { start: start, end: end, logs: state.logs.filter(function(l){ return l.date >= start && l.date <= end; }) };
+}
+
+/* ============ 渲染入口 ============ */
+const TITLES = {
+  dashboard: ['总览', '两条主线分开统计，今天先把该复习的拿下'],
+  subjects: ['科目章节', '按章节维护权重与掌握度，进度自动加权'],
+  review: ['复习提醒', '按 1/2/4/7/15/30/60 天的节奏安排复习'],
+  recite: ['条文背诵', '每天录入一条伤寒论条文，按间隔重复自动推送复习'],
+  logs: ['学习记录', '记录每次学了什么、多久、有什么心得'],
+  summary: ['学习总结', '自动汇总每日与每周数据，再补一句自己的话'],
+  notes: ['师承笔记', '每周一、三、五各 1 篇学习笔记 + 1 篇跟师医案，每季度 1 篇心得'],
+  videoplan: ['学习规划', '每天 1–2 小时，先复习再学新内容，跟着计划走就行'],
+  settings: ['设置', '目标、考试倒计时与数据备份']
+};
+
+function setView(v){ view = v; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function render(){
+  document.querySelectorAll('.nav-btn').forEach(function(b){
+    b.classList.toggle('active', b.dataset.view === view);
+  });
+  const rb = document.getElementById('recite-nav-badge');
+  if (rb){ const rn = reciteDue().length; rb.textContent = rn; rb.style.display = rn ? 'inline-block' : 'none'; }
+  document.getElementById('page-title').textContent = TITLES[view][0];
+  document.getElementById('page-sub').textContent = TITLES[view][1];
+  const el = document.getElementById('view');
+  if (view === 'dashboard') el.innerHTML = viewDashboard();
+  else if (view === 'subjects') el.innerHTML = viewSubjects();
+  else if (view === 'review') el.innerHTML = viewReview();
+  else if (view === 'recite') el.innerHTML = viewRecite();
+  else if (view === 'logs') el.innerHTML = viewLogs();
+  else if (view === 'summary') el.innerHTML = viewSummary();
+  else if (view === 'notes') el.innerHTML = viewNotes();
+  else if (view === 'videoplan') el.innerHTML = viewVideoPlan();
+  else el.innerHTML = viewSettings();
+  document.getElementById('top-actions').innerHTML = topActions();
+}
+
+function topActions(){
+  let extra = '';
+  if (view === 'subjects') extra = '<button class="btn primary" onclick="openSubjectModal()">+ 新增科目</button>';
+  else if (view === 'logs') extra = '<button class="btn primary" onclick="openLogModal()">+ 记一笔</button>';
+  return extra + '<button class="btn ghost" onclick="exportData()" title="导出全部数据为 JSON 文件，可用于备份或换电脑">导出数据</button>';
+}
+
+function greet(){
+  const h = new Date().getHours();
+  if (h < 6) return '夜深了';
+  if (h < 11) return '早上好';
+  if (h < 14) return '中午好';
+  if (h < 18) return '下午好';
+  return '晚上好';
+}
+
+/* ============ 图表 ============ */
+function donut(pct, color){
+  const r = 42, c = 2 * Math.PI * r, dash = c * clamp(pct, 0, 100) / 100;
+  return '<svg class="donut" viewBox="0 0 100 100">'
+    + '<circle cx="50" cy="50" r="42" fill="none" stroke="#eee7da" stroke-width="9"/>'
+    + '<circle cx="50" cy="50" r="42" fill="none" stroke="' + color + '" stroke-width="9" stroke-linecap="round" '
+    + 'stroke-dasharray="' + dash + ' ' + c + '" transform="rotate(-90 50 50)"/>'
+    + '<text x="50" y="56" text-anchor="middle" class="donut-text">' + Math.round(pct) + '%</text>'
+    + '</svg>';
+}
+
+function lastDays(n){
+  const arr = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = addDays(todayStr(), -i);
+    arr.push({ date: d, min: minutesOn(d) });
+  }
+  return arr;
+}
+
+function barChart(data){
+  const W = 340, H = 150, baseY = 118, topY = 22;
+  const max = Math.max.apply(null, data.map(function(d){ return d.min; }).concat([state.settings.dailyGoal || 90, 30]));
+  const n = data.length;
+  const gap = 6;
+  const bw = (W - 16 - gap * (n - 1)) / n;
+  let svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
+  const goalY = baseY - (state.settings.dailyGoal || 90) / max * (baseY - topY);
+  svg += '<line x1="0" y1="' + goalY + '" x2="' + W + '" y2="' + goalY + '" stroke="#d9b96a" stroke-dasharray="4 4" stroke-width="1"/>';
+  data.forEach(function(d, i){
+    const h = d.min / max * (baseY - topY);
+    const x = 8 + i * (bw + gap);
+    const y = baseY - h;
+    const today = d.date === todayStr();
+    svg += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + Math.max(h, d.min > 0 ? 2 : 0) + '" rx="3" fill="' + (today ? '#a63a2e' : '#7f9b86') + '">'
+      + '<title>' + d.date.slice(5) + '：' + d.min + ' 分钟</title></rect>';
+    if (i % 3 === 0 || i === n - 1) {
+      svg += '<text x="' + (x + bw / 2) + '" y="' + (baseY + 14) + '" text-anchor="middle">' + d.date.slice(5).replace('-', '/') + '</text>';
+    }
+  });
+  svg += '<line x1="0" y1="' + baseY + '" x2="' + W + '" y2="' + baseY + '" stroke="#e4d9c6" stroke-width="1"/>';
+  svg += '</svg>';
+  return svg;
+}
+
+/* ============ 总览 ============ */
+function viewDashboard(){
+  const due = dueChapters();
+  const goal = state.settings.dailyGoal || 90;
+  const tm = todayMinutes();
+  const op = overallProgress();
+  const examLeft = state.settings.examDate ? diffDays(todayStr(), state.settings.examDate) : null;
+  let examText = '未设置考试日期';
+  if (examLeft !== null) examText = examLeft >= 0 ? '距出师考核 ' + examLeft + ' 天' : '考核日期已过 ' + Math.abs(examLeft) + ' 天';
+
+  return ''
+    + '<div class="hero">'
+    +   '<div>'
+    +     '<div class="hero-kicker">' + greet() + '，' + esc(state.settings.name || '同学') + '</div>'
+    +     '<h1>中医师承学习工作台</h1>'
+    +     '<p class="hero-sub">' + todayStr() + ' · ' + examText + ' · 两条主线分开统计</p>'
+    +   '</div>'
+    +   '<div class="hero-actions">'
+    +     '<button class="btn primary" onclick="openLogModal()">+ 记一笔学习</button>'
+    +     '<button class="btn" onclick="quickCheckin()">今日打卡</button>'
+    +   '</div>'
+    + '</div>'
+    + (due.length ? '<div class="alert">今天有 <b>' + due.length + '</b> 个知识点到期待复习，先复习再学新的。 <button class="link" onclick="setView(\'review\')">去复习 →</button></div>' : '')
+    + (reciteDue().length ? '<div class="alert" style="background:#fdf3ef;border-color:#eecdc4;color:#8b4132">伤寒论条文今天有 <b>' + reciteDue().length + '</b> 条待复习。 <button class="link" style="color:#8b4132" onclick="setView(\'recite\')">去背诵 →</button></div>' : '')
+    + todayNoteAlert()
+    + '<div class="stats">'
+    +   statCard('总体加权进度', Math.round(op) + '<small>%</small>', '已掌握 ' + state.chapters.filter(function(c){ return c.status === '已掌握'; }).length + ' / ' + state.chapters.length + ' 个章节')
+    +   statCard('今日学习', tm + '<small>分钟</small>', '目标 ' + goal + ' 分钟', clamp(tm / goal * 100, 0, 100))
+    +   statCard('连续打卡', streak() + '<small>天</small>', isChecked(todayStr()) ? '今天已完成' : '今天还没记录')
+    +   statCard('待复习', due.length + '<small>项</small>', due.length ? '最早逾期 ' + Math.max(0, diffDays(due[0].nextReview, todayStr())) + ' 天' : '暂无逾期')
+    + '</div>'
+    + '<div class="track-grid">' + TRACKS.map(trackCard).join('') + '</div>'
+    + '<div class="grid-2">'
+    +   '<div class="card">'
+    +     '<div class="card-head"><h2>今日待复习</h2><span class="muted small">' + due.length + ' 项</span></div>'
+    +     dueListHTML(due.slice(0, 6), '今天没有到期的复习，保持节奏就好。')
+    +   '</div>'
+    +   '<div class="card">'
+    +     '<div class="card-head"><h2>近 14 天学习时长</h2><span class="muted small">虚线为每日目标</span></div>'
+    +     barChart(lastDays(14))
+    +   '</div>'
+    + '</div>';
+}
+
+function statCard(label, value, foot, pct){
+  return '<div class="stat"><div class="label">' + label + '</div><div class="value">' + value + '</div>'
+    + (typeof pct === 'number' ? '<div class="mini-bar"><i style="width:' + pct + '%"></i></div>' : '')
+    + '<div class="foot">' + foot + '</div></div>';
+}
+
+function trackCard(track){
+  const ss = state.subjects.filter(function(s){ return s.track === track; });
+  const pct = trackProgress(track);
+  const totalCh = ss.reduce(function(a, s){ return a + chaptersOf(s.id).length; }, 0);
+  const mastered = ss.reduce(function(a, s){ return a + chaptersOf(s.id).filter(function(c){ return c.status === '已掌握'; }).length; }, 0);
+  const color = track === TRACK_EXAM ? '#a63a2e' : '#3f6b52';
+  const bars = ss.filter(function(s){ return chaptersOf(s.id).length; }).map(function(s){
+    const p = subjectProgress(s.id);
+    return '<div class="tb-row">'
+      + '<span class="tb-name" title="' + esc(s.name) + '">' + esc(s.name) + '</span>'
+      + '<span class="tb-track"><i style="width:' + p + '%;background:' + color + '"></i></span>'
+      + '<span class="tb-pct">' + Math.round(p) + '%</span>'
+      + '</div>';
+  }).join('');
+  return '<div class="track-card">'
+    + '<div class="track-head">'
+    +   donut(pct, color)
+    +   '<div><div class="track-title">' + (track === TRACK_EXAM ? '应试主线' : '传承主线') + trackTag(track) + '</div>'
+    +   '<div class="track-meta">' + ss.length + ' 个科目 · ' + totalCh + ' 个章节 · 已掌握 ' + mastered + ' 个</div></div>'
+    + '</div>'
+    + '<div class="track-bars">' + (bars || '<div class="empty">还没有章节，去「科目章节」里添加</div>') + '</div>'
+    + '</div>';
+}
+
+function dueListHTML(list, emptyText){
+  if (!list.length) return '<div class="empty">' + (emptyText || '暂无待复习内容') + '</div>';
+  return list.map(function(c){
+    const s = subjectById(c.subjectId);
+    const late = diffDays(c.nextReview, todayStr());
+    const lateText = late > 0 ? '<span style="color:#a63a2e">逾期 ' + late + ' 天</span>' : '今天到期';
+    return '<div class="due-item">'
+      + '<div style="min-width:0">'
+      +   '<div class="due-title">' + esc(c.name) + '</div>'
+      +   '<div class="muted small">' + (s ? esc(s.name) : '已删除科目') + ' · ' + lateText + ' · 已复习 ' + c.reviewCount + ' 次 · 掌握度 ' + c.mastery + '%</div>'
+      + '</div>'
+      + '<div class="due-actions">'
+      +   '<button class="btn tiny" onclick="openLogModal({subjectId:\'' + c.subjectId + '\',chapterId:\'' + c.id + '\'})">记录复习</button>'
+      +   '<button class="btn tiny ghost" onclick="markMastered(\'' + c.id + '\')">已掌握</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+/* ============ 科目章节 ============ */
+function viewSubjects(){
+  const list = state.subjects.filter(function(s){ return subjectFilter === '全部' || s.track === subjectFilter; });
+  const chips = ['全部'].concat(TRACKS).map(function(t){
+    return '<button class="chip ' + (subjectFilter === t ? 'active' : '') + '" onclick="setSubjectFilter(\'' + t + '\')">' + t + '</button>';
+  }).join('');
+  let html = '<div class="filters">' + chips + '</div>';
+  if (!list.length) html += '<div class="card"><div class="empty">还没有科目，点右上角「新增科目」开始。</div></div>';
+  list.forEach(function(s){
+    const cs = chaptersOf(s.id);
+    const p = subjectProgress(s.id);
+    const isOpen = expanded.has(s.id);
+    const overdue = s.planDate && s.planDate < todayStr() && p < 100;
+    /* 视频进度 */
+    const vp = s.track === TRACK_EXAM ? examSubjectVideoProgress(s.name) : null;
+    html += '<div class="card subject-card">'
+      + '<div class="subject-head">'
+      +   '<div class="subject-left">'
+      +     '<div class="subject-name">' + esc(s.name) + trackTag(s.track) + (overdue ? '<span class="tag" style="background:#f7e0dc">已超计划日</span>' : '') + '</div>'
+      +     '<div class="subject-meta"><span>权重 ' + s.weight + '</span><span>' + cs.length + ' 个章节</span><span>' + (s.planDate ? '计划完成 ' + s.planDate : '未设计划完成日') + '</span>'
+      +     (vp ? '<span style="color:' + (vp.pct >= 100 ? '#3f6b52' : '#b58a3c') + '">视频 ' + vp.done + '/' + vp.total + '（' + vp.pct + '%）</span>' : '')
+      +     '</div>'
+      +   '</div>'
+      +   '<div class="subject-right">'
+      +     '<div class="progress-wrap"><div class="mini-bar"><i style="width:' + p + '%"></i></div></div>'
+      +     '<div class="progress-num">' + Math.round(p) + '%</div>'
+      +     '<button class="btn tiny" onclick="toggleSubject(\'' + s.id + '\')">' + (isOpen ? '收起' : '章节') + '</button>'
+      +     '<button class="btn tiny ghost" onclick="openSubjectModal(\'' + s.id + '\')">编辑</button>'
+      +     '<button class="btn tiny danger" onclick="deleteSubject(\'' + s.id + '\')">删除</button>'
+      +   '</div>'
+      + '</div>'
+      + (isOpen ? chapterPanel(s, cs) : '')
+      + '</div>';
+  });
+  return html;
+}
+
+function chapterPanel(s, cs){
+  let rows = cs.map(function(c){
+    return '<tr>'
+      + '<td><div style="min-width:110px">' + esc(c.name) + '</div><div class="muted small">' + (c.note ? esc(c.note) : '') + '</div></td>'
+      + '<td><input type="number" min="1" max="10" value="' + c.weight + '" onchange="setWeight(\'' + c.id + '\',this.value)"></td>'
+      + '<td><div class="mastery"><input type="range" min="0" max="100" step="5" value="' + c.mastery + '" '
+      +   'oninput="document.getElementById(\'mv-' + c.id + '\').textContent=this.value+\'%\'" '
+      +   'onchange="setMastery(\'' + c.id + '\',this.value)"><span id="mv-' + c.id + '">' + c.mastery + '%</span></div></td>'
+      + '<td><select onchange="setStatus(\'' + c.id + '\',this.value)">' + selOptions(STATUSES, c.status) + '</select></td>'
+      + '<td><input type="date" value="' + (c.nextReview || '') + '" onchange="setNextReview(\'' + c.id + '\',this.value)"></td>'
+      + '<td><div class="row-actions">'
+      +   '<button class="btn tiny" onclick="openLogModal({subjectId:\'' + s.id + '\',chapterId:\'' + c.id + '\'})">记录</button>'
+      +   '<button class="btn tiny danger" onclick="deleteChapter(\'' + c.id + '\')">删</button>'
+      + '</div></td>'
+      + '</tr>';
+  }).join('');
+  if (!rows) rows = '<tr><td colspan="6"><div class="empty">还没有章节</div></td></tr>';
+  return '<div class="subject-body">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px">'
+    +   '<span class="muted small">掌握度 × 权重决定该科进度；修改后自动重算</span>'
+    +   '<button class="btn tiny primary" onclick="openChapterModal(\'' + s.id + '\')">+ 新增章节</button>'
+    + '</div>'
+    + '<div style="overflow-x:auto"><table class="table">'
+    + '<thead><tr><th>章节</th><th>权重</th><th>掌握度</th><th>状态</th><th>下次复习</th><th></th></tr></thead>'
+    + '<tbody>' + rows + '</tbody></table></div>'
+    + '</div>';
+}
+
+/* ============ 复习 ============ */
+function viewReview(){
+  const due = dueChapters();
+  const soon = upcomingChapters(7);
+  return ''
+    + '<div class="card" style="margin-bottom:16px">'
+    +   '<div class="card-head"><h2>今天该复习</h2><span class="muted small">' + due.length + ' 项</span></div>'
+    +   dueListHTML(due, '今天没有到期任务。可以在章节表里给章节设置「下次复习」日期。')
+    + '</div>'
+    + '<div class="card">'
+    +   '<div class="card-head"><h2>未来 7 天</h2><span class="muted small">' + soon.length + ' 项</span></div>'
+    +   (soon.length ? soon.map(function(c){
+        const s = subjectById(c.subjectId);
+        return '<div class="due-item"><div><div class="due-title">' + esc(c.name) + '</div>'
+          + '<div class="muted small">' + (s ? esc(s.name) : '已删除科目') + ' · ' + c.nextReview + ' · 掌握度 ' + c.mastery + '%</div></div>'
+          + '<div class="due-actions"><button class="btn tiny" onclick="openLogModal({subjectId:\'' + c.subjectId + '\',chapterId:\'' + c.id + '\'})">提前复习</button></div></div>';
+      }).join('') : '<div class="empty">未来 7 天没有安排。记录一次学习后会自动排下一次复习。</div>')
+    + '</div>'
+    + '<div class="card" style="margin-top:16px">'
+    +   '<div class="card-head"><h2>复习节奏说明</h2></div>'
+    +   '<p class="muted small" style="margin:0">每次记录学习或复习，系统按第 1、2、4、7、15、30、60 天的间隔自动安排下一次；掌握度每次 +10，到 100% 自动标记为「已掌握」并停止提醒。</p>'
+    + '</div>';
+}
+
+/* ============ 伤寒论条文背诵 ============ */
+const RECITE_INTERVALS = [1, 2, 4, 7, 15, 30, 60, 120, 240];
+
+function reciteAll(){ return state.reciteItems || []; }
+function reciteDue(){
+  const t = todayStr();
+  return reciteAll().filter(function(it){ return it.nextReview && it.nextReview <= t; })
+    .sort(function(a, b){ return String(a.nextReview).localeCompare(String(b.nextReview)); });
+}
+function reciteStageLabel(stage){
+  if (stage >= 5) return '已熟记';
+  if (stage >= 3) return '熟悉';
+  if (stage >= 1) return '巩固中';
+  return '新学';
+}
+function reciteGradeLabel(g){ return g === 'good' ? '熟练' : g === 'hard' ? '一般' : '忘记'; }
+
+function reciteAdd(){
+  const ta = document.getElementById('rc-input');
+  const noteEl = document.getElementById('rc-note');
+  const text = (ta ? ta.value : '').trim();
+  if (!text){ toast('请先输入条文原文'); if (ta) ta.focus(); return; }
+  const today = todayStr();
+  state.reciteItems.push({
+    id: uid(), text: text, note: noteEl ? noteEl.value.trim() : '',
+    created: today, stage: 0, nextReview: addDays(today, 1), lastReview: null, history: []
+  });
+  save(); render();
+  toast('已加入背诵计划，明天进行第一次复习');
+}
+
+function reciteGrade(id, grade){
+  const it = reciteAll().find(function(x){ return x.id === id; });
+  if (!it) return;
+  const today = todayStr();
+  it.history = it.history || [];
+  it.history.push({ date: today, grade: grade });
+  const cur = RECITE_INTERVALS[Math.min(it.stage, RECITE_INTERVALS.length - 1)];
+  if (grade === 'fail'){
+    it.stage = 0;
+    it.nextReview = addDays(today, 1);
+  } else if (grade === 'hard'){
+    it.nextReview = addDays(today, Math.max(1, Math.round(cur / 2)));
+  } else {
+    it.stage = Math.min(it.stage + 1, RECITE_INTERVALS.length - 1);
+    it.nextReview = addDays(today, RECITE_INTERVALS[it.stage]);
+  }
+  it.lastReview = today;
+  save(); render();
+  toast('已记录「' + reciteGradeLabel(grade) + '」，下次 ' + it.nextReview + ' 复习');
+}
+
+function reciteDelete(id){
+  const it = reciteAll().find(function(x){ return x.id === id; });
+  if (!it) return;
+  if (!confirm('删除这条条文及其背诵记录？')) return;
+  state.reciteItems = reciteAll().filter(function(x){ return x.id !== id; });
+  save(); render(); toast('已删除');
+}
+
+function reciteReveal(id){
+  const clip = document.getElementById('rc-clip-' + id);
+  const btn = document.getElementById('rc-show-' + id);
+  const grade = document.getElementById('rc-grade-' + id);
+  if (clip) clip.classList.remove('masked');
+  if (btn) btn.style.display = 'none';
+  if (grade) grade.style.display = 'flex';
+}
+
+function reciteDueRow(it){
+  const late = diffDays(it.nextReview, todayStr());
+  const lateText = late > 0 ? '<span style="color:#a63a2e">逾期 ' + late + ' 天</span>' : '今天到期';
+  const no = reciteAll().indexOf(it) + 1;
+  const reps = (it.history || []).length;
+  return '<div class="rc-due-item">'
+    + '<div class="rc-due-meta"><b>第 ' + no + ' 条</b>'
+    + '<span class="muted small">录入 ' + it.created + (it.note ? ' · ' + esc(it.note) : '') + ' · 已复习 ' + reps + ' 次</span>'
+    + '<span class="small">' + lateText + '</span></div>'
+    + '<div class="rc-clip masked" id="rc-clip-' + it.id + '"><p class="rc-text">' + esc(it.text) + '</p></div>'
+    + '<button class="btn" id="rc-show-' + it.id + '" onclick="reciteReveal(\'' + it.id + '\')" style="width:100%;margin-top:8px;border-style:dashed">先默背一遍，点此显示原文</button>'
+    + '<div class="rc-grade" id="rc-grade-' + it.id + '" style="display:none">'
+    + '<button class="btn g-good" onclick="reciteGrade(\'' + it.id + '\',\'good\')">熟练</button>'
+    + '<button class="btn g-hard" onclick="reciteGrade(\'' + it.id + '\',\'hard\')">一般</button>'
+    + '<button class="btn g-fail" onclick="reciteGrade(\'' + it.id + '\',\'fail\')">忘记</button>'
+    + '</div></div>';
+}
+
+function reciteListItem(it){
+  const no = reciteAll().indexOf(it) + 1;
+  const hist = it.history || [];
+  const last = hist.length ? hist[hist.length - 1] : null;
+  return '<details class="rc-item">'
+    + '<summary><span class="rc-no">第 ' + no + ' 条</span>'
+    + '<span class="rc-preview">' + esc(it.text) + '</span>'
+    + '<span class="rc-next">' + reciteStageLabel(it.stage) + (it.nextReview ? ' · ' + it.nextReview : '') + '</span></summary>'
+    + '<div class="rc-detail">'
+    + '<p class="rc-full">' + esc(it.text) + '</p>'
+    + (it.note ? '<div class="muted small">备注：' + esc(it.note) + '</div>' : '')
+    + '<div class="muted small">录入 ' + it.created + ' · 已复习 ' + hist.length + ' 次' + (last ? '（最近 ' + last.date + ' · ' + reciteGradeLabel(last.grade) + '）' : '') + '</div>'
+    + '<button class="btn tiny danger" onclick="reciteDelete(\'' + it.id + '\')" style="margin-top:8px">删除此条</button>'
+    + '</div></details>';
+}
+
+function viewRecite(){
+  const today = todayStr();
+  const items = reciteAll();
+  const due = reciteDue();
+  const mastered = items.filter(function(it){ return it.stage >= 5; }).length;
+  const todayDone = items.reduce(function(n, it){
+    return n + (it.history || []).filter(function(h){ return h.date === today; }).length;
+  }, 0);
+  const todayNew = items.filter(function(it){ return it.created === today; }).length;
+  const list = items.slice().reverse();
+
+  let html = '<div class="stats">'
+    + statCard('收录条文', items.length + '<small>条</small>', '《伤寒论》原文')
+    + statCard('今日待复习', due.length + '<small>条</small>', due.length ? '最早 ' + due[0].nextReview : '今天已清空')
+    + statCard('已熟记', mastered + '<small>条</small>', '稳定在长间隔复习')
+    + statCard('今日已复习', todayDone + '<small>条</small>', '含录入当天')
+    + '</div>';
+
+  html += '<div class="card" style="margin-bottom:16px">'
+    + '<div class="card-head"><h2>今日该背</h2><span class="muted small">' + due.length + ' 条</span></div>'
+    + (due.length ? due.map(reciteDueRow).join('')
+        : '<div class="empty">' + (items.length
+            ? (todayNew ? '今日已录入 ' + todayNew + ' 条，明日起进入第一次复习。' : '今天没有到期的条文，明天再来。')
+            : '还没有条文。在下方输入今天要背的《伤寒论》条文，从明天起自动安排复习。') + '</div>')
+    + '</div>';
+
+  html += '<div class="card" style="margin-bottom:16px">'
+    + '<div class="card-head"><h2>录入今日条文</h2><span class="muted small">每天一条</span></div>'
+    + '<textarea id="rc-input" class="rc-ta" placeholder="输入或粘贴今天要背诵的条文，例如：太阳之为病，脉浮，头项强痛而恶寒。"></textarea>'
+    + '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center">'
+    + '<input id="rc-note" class="rc-note" placeholder="备注（可选）：条号 / 方名，如 第 1 条 · 太阳病提纲">'
+    + '<button class="btn primary" onclick="reciteAdd()">加入背诵计划</button>'
+    + '</div>'
+    + '<p class="muted small" style="margin:10px 0 0">加入后从明天起进入复习循环：第 1、2、4、7、15、30、60、120 天各复习一次。评价「熟练」前进一档，「一般」间隔减半，「忘记」重置回第 1 天。</p>'
+    + '</div>';
+
+  html += '<div class="card">'
+    + '<div class="card-head"><h2>全部条文</h2><span class="muted small">' + items.length + ' 条</span></div>'
+    + (list.length ? list.map(reciteListItem).join('') : '<div class="empty">暂无记录。</div>')
+    + '</div>';
+
+  return html;
+}
+
+/* ============ 学习记录 ============ */
+function logTrack(l){
+  if (l.track) return l.track;
+  const s = l.subjectId ? subjectById(l.subjectId) : null;
+  return s ? s.track : '';
+}
+
+function viewLogs(){
+  const today = todayStr();
+  let list = state.logs.slice().sort(function(a, b){ return b.date.localeCompare(a.date) || b.id.localeCompare(a.id); });
+  if (logFilter === '今天') list = list.filter(function(l){ return l.date === today; });
+  else if (logFilter === '本周') { const w = weekStartStr(today); list = list.filter(function(l){ return l.date >= w; }); }
+  else if (logFilter === '本月') { const m = today.slice(0, 7); list = list.filter(function(l){ return l.date.slice(0, 7) === m; }); }
+  const total = list.reduce(function(a, l){ return a + num(l.minutes); }, 0);
+  const chips = ['今天', '本周', '本月', '全部'].map(function(f){
+    return '<button class="chip ' + (logFilter === f ? 'active' : '') + '" onclick="setLogFilter(\'' + f + '\')">' + f + '</button>';
+  }).join('');
+  let rows = list.map(function(l){
+    return '<tr>'
+      + '<td style="white-space:nowrap">' + l.date + '</td>'
+      + '<td>' + esc(logTrack(l)) + '</td>'
+      + '<td>' + esc(l.subjectName || '') + '</td>'
+      + '<td>' + esc(l.chapterName || '') + '</td>'
+      + '<td>' + esc(l.type || '') + '</td>'
+      + '<td style="white-space:nowrap">' + num(l.minutes) + ' 分</td>'
+      + '<td onclick="openLogDetail(\'' + l.id + '\')" style="cursor:pointer" title="点击查看全文"><div class="log-content">' + esc(l.content || '') + '</div></td>'
+      + '<td style="white-space:nowrap"><button class="btn tiny" onclick="openLogDetail(\'' + l.id + '\')">查看</button> '
+      + '<button class="btn tiny danger" onclick="deleteLog(\'' + l.id + '\')">删</button></td>'
+      + '</tr>';
+  }).join('');
+  if (!rows) rows = '<tr><td colspan="8"><div class="empty">这个时间段还没有记录</div></td></tr>';
+  return ''
+    + '<div class="card">'
+    +   '<div class="card-head"><h2>学习流水</h2><span class="muted small">' + list.length + ' 条 · 合计 ' + fmtMin(total) + '</span></div>'
+    +   '<div class="filters" style="margin-top:0">' + chips + '</div>'
+    +   '<div style="overflow-x:auto"><table class="table log-table">'
+    +   '<thead><tr><th>日期</th><th>类目</th><th>科目</th><th>章节</th><th>类型</th><th>时长</th><th>内容</th><th></th></tr></thead>'
+    +   '<tbody>' + rows + '</tbody></table></div>'
+    + '</div>';
+}
+
+/* ============ 学习总结 ============ */
+function viewSummary(){
+  const w = weekLogs(summaryOffset);
+  const days = {};
+  const bySubject = {};
+  let total = 0, reviews = 0;
+  const chapterSet = {};
+  w.logs.forEach(function(l){
+    const m = num(l.minutes);
+    total += m;
+    days[l.date] = true;
+    if (l.type === '复习') reviews++;
+    const key = l.subjectName || '未分类';
+    bySubject[key] = (bySubject[key] || 0) + m;
+    if (l.chapterId) chapterSet[l.chapterId] = true;
+  });
+  const dayCount = Object.keys(days).length;
+  const top = Object.keys(bySubject).sort(function(a, b){ return bySubject[b] - bySubject[a]; })[0];
+  const due = dueChapters().length;
+  const weekKey = w.start;
+  const notes = state.weeklyNotes[weekKey] || { insight: '', plan: '' };
+  const auto = [
+    '本周（' + w.start + ' 至 ' + w.end + '）共学习 ' + fmtMin(total) + '，有 ' + dayCount + ' 天留下记录。',
+    '完成复习 ' + reviews + ' 次，涉及 ' + Object.keys(chapterSet).length + ' 个章节' + (top ? '，投入最多的是「' + top + '」（' + fmtMin(bySubject[top]) + '）。' : '。'),
+    '目前还有 ' + due + ' 个知识点待复习，总加权进度 ' + Math.round(overallProgress()) + '%。'
+  ].join('\n');
+
+  let subjRows = Object.keys(bySubject).sort(function(a, b){ return bySubject[b] - bySubject[a]; }).map(function(k){
+    return '<tr><td>' + esc(k) + '</td><td>' + bySubject[k] + ' 分钟</td><td>' + (total ? Math.round(bySubject[k] / total * 100) : 0) + '%</td></tr>';
+  }).join('');
+  if (!subjRows) subjRows = '<tr><td colspan="3"><div class="empty">本周还没有学习记录</div></td></tr>';
+
+  return ''
+    + '<div class="week-nav">'
+    +   '<button class="btn tiny" onclick="moveWeek(-1)">← 上一周</button>'
+    +   '<span class="range">' + w.start + ' ~ ' + w.end + '</span>'
+    +   '<button class="btn tiny" ' + (summaryOffset >= 0 ? 'disabled style="opacity:.4"' : 'onclick="moveWeek(1)"') + '>下一周 →</button>'
+    +   '<button class="btn tiny ghost" onclick="copyWeekSummary()">复制本周总结</button>'
+    + '</div>'
+    + '<div class="summary-grid">'
+    +   '<div class="sum-box"><div class="label">总时长</div><div class="value">' + fmtMin(total) + '</div></div>'
+    +   '<div class="sum-box"><div class="label">学习天数</div><div class="value">' + dayCount + '<small> 天</small></div></div>'
+    +   '<div class="sum-box"><div class="label">复习次数</div><div class="value">' + reviews + '<small> 次</small></div></div>'
+    +   '<div class="sum-box"><div class="label">涉及章节</div><div class="value">' + Object.keys(chapterSet).length + '<small> 个</small></div></div>'
+    + '</div>'
+    + '<div class="card" style="margin-bottom:16px">'
+    +   '<div class="card-head"><h2>自动汇总</h2><span class="muted small">' + (summaryOffset === 0 ? '本周' : '历史周') + '</span></div>'
+    +   '<div class="auto-summary">' + esc(auto) + '</div>'
+    + '</div>'
+    + '<div class="grid-2">'
+    +   '<div class="card">'
+    +     '<div class="card-head"><h2>本周各科投入</h2></div>'
+    +     '<table class="table"><thead><tr><th>科目</th><th>时长</th><th>占比</th></tr></thead><tbody>' + subjRows + '</tbody></table>'
+    +   '</div>'
+    +   '<div class="card">'
+    +     '<div class="card-head"><h2>今日一句话</h2><span class="muted small">' + todayStr() + '</span></div>'
+    +     '<label class="field"><textarea rows="3" placeholder="今天最大的收获或没弄懂的地方…" onchange="setDailyNote(this.value)">' + esc(state.dailyNotes[todayStr()] || '') + '</textarea></label>'
+    +     '<div class="muted small">每周/每天写一句，比只记时长更有用。</div>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="card" style="margin-top:16px">'
+    +   '<div class="card-head"><h2>本周复盘</h2><span class="muted small">自动保存</span></div>'
+    +   '<div class="notes-grid">'
+    +     '<label><span>收获与问题</span><textarea placeholder="这周学会了什么？哪里还卡着？" onchange="setWeekNote(\'insight\',this.value)">' + esc(notes.insight) + '</textarea></label>'
+    +     '<label><span>下周计划</span><textarea placeholder="下周重点推进哪个科目、哪几章？" onchange="setWeekNote(\'plan\',this.value)">' + esc(notes.plan) + '</textarea></label>'
+    +   '</div>'
+    + '</div>';
+}
+
+/* ============ 设置 ============ */
+function viewSettings(){
+  const s = state.settings;
+  return ''
+    + '<div class="settings-grid">'
+    +   '<div class="card">'
+    +     '<div class="card-head"><h2>学习目标</h2></div>'
+    +     '<label class="field"><span>你的称呼</span><input id="set-name" value="' + esc(s.name) + '" placeholder="如：小林"></label>'
+    +     '<div class="field-row">'
+    +       '<label class="field"><span>每日目标时长（分钟）</span><input id="set-goal" type="number" min="10" max="600" value="' + s.dailyGoal + '"></label>'
+    +       '<label class="field"><span>出师考核日期</span><input id="set-exam" type="date" value="' + (s.examDate || '') + '"></label>'
+    +     '</div>'
+    +     '<div class="settings-actions"><button class="btn primary" onclick="saveSettings()">保存设置</button></div>'
+    +   '</div>'
+    +   '<div class="card">'
+    +     '<div class="card-head"><h2>数据与提醒</h2></div>'
+    +     '<p class="muted small" style="margin-top:0">数据只保存在这台电脑的浏览器里。换电脑或清理浏览器前，先导出备份。</p>'
+    +     '<div class="settings-actions">'
+    +       '<button class="btn" onclick="exportData()">导出 JSON 备份</button>'
+    +       '<button class="btn" onclick="document.getElementById(\'import-file\').click()">导入备份</button>'
+    +       '<button class="btn" onclick="enableNotify()">开启浏览器提醒</button>'
+    +     '</div>'
+    +     '<input type="file" id="import-file" accept="application/json,.json" style="display:none" onchange="importData(this)">'
+    +     '<div class="settings-actions" style="margin-top:16px">'
+    +       '<button class="btn danger" onclick="resetData()">恢复为初始示例数据</button>'
+    +     '</div>'
+    +     '<div class="muted small" style="margin-top:12px">提醒状态：' + (s.notify ? '已开启（打开页面时提示待复习数量）' : '未开启') + '</div>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="card" style="margin-top:16px">'
+    +   '<div class="card-head"><h2>云同步（手机 / 多设备）</h2><span class="muted small">Supabase</span></div>'
+    +   cloudSettingsHTML()
+    + '</div>'
+    + '<div class="card" style="margin-top:16px">'
+    +   '<div class="card-head"><h2>数据文件（换浏览器也能用）</h2></div>'
+    +   '<p class="muted small" style="margin-top:0">绑定一个本地 JSON 文件后，每次修改会自动写回该文件；换浏览器时用「连接已有数据文件」选中同一个文件，即可恢复全部数据。支持 Chrome / Edge。</p>'
+    +   '<div class="settings-actions">'
+    +     '<button class="btn primary" onclick="bindDataFile(\'save\')">新建 / 绑定数据文件</button>'
+    +     '<button class="btn" onclick="bindDataFile(\'open\')">连接已有数据文件</button>'
+    +     (fileHandle ? '<button class="btn" onclick="reconnectDataFile()">重新授权</button>' : '')
+    +     (fileHandle ? '<button class="btn danger" onclick="disconnectDataFile()">断开</button>' : '')
+    +   '</div>'
+    +   '<div class="muted small" style="margin-top:12px">当前状态：' + fileStatusText() + '</div>'
+    +   '<div class="muted small" style="margin-top:4px">浏览器安全限制：每次重新打开页面可能需要点一次「重新授权」，授权后本次浏览会自动保存。不支持该功能的浏览器可继续用导出 / 导入。</div>'
+    + '</div>'
+    + '<div class="card" style="margin-top:16px">'
+    +   '<div class="card-head"><h2>使用建议</h2></div>'
+    +   '<p class="muted small" style="margin:0;line-height:2">'
+    +   '1. 「科目章节」里先把经典经方学习的门类改成你自己的叫法。<br>'
+    +   '2. 每次学完点「记录」，填时长和一句心得，系统自动排下一次复习。<br>'
+    +   '3. 每天打开总览，先清「今日待复习」，再学新章节。<br>'
+    +   '4. 每周日看一次「学习总结」，写下收获和下周计划。'
+    +   '</p>'
+    + '</div>';
+}
+
+/* ============ 师承笔记 ============ */
+function defaultHolidayRanges(){
+  const raw = [
+    ['2024-10-01', '2024-10-07', '国庆节'],
+    ['2025-01-01', '2025-01-01', '元旦'],
+    ['2025-01-28', '2025-02-04', '春节'],
+    ['2025-04-04', '2025-04-06', '清明节'],
+    ['2025-05-01', '2025-05-05', '劳动节'],
+    ['2025-05-31', '2025-06-02', '端午节'],
+    ['2025-10-01', '2025-10-08', '国庆中秋'],
+    ['2026-01-01', '2026-01-03', '元旦'],
+    ['2026-02-15', '2026-02-22', '春节'],
+    ['2026-04-04', '2026-04-06', '清明节'],
+    ['2026-05-01', '2026-05-05', '劳动节'],
+    ['2026-06-19', '2026-06-21', '端午节'],
+    ['2026-09-25', '2026-09-27', '中秋节'],
+    ['2026-10-01', '2026-10-08', '国庆节'],
+    ['2027-01-01', '2027-01-03', '元旦（预排）'],
+    ['2027-02-05', '2027-02-12', '春节（预排）'],
+    ['2027-04-03', '2027-04-05', '清明节（预排）'],
+    ['2027-05-01', '2027-05-05', '劳动节（预排）'],
+    ['2027-06-09', '2027-06-11', '端午节（预排）'],
+    ['2027-09-15', '2027-09-17', '中秋节（预排）']
+  ];
+  return raw.map(function(r){ return { id: uid(), start: r[0], end: r[1], label: r[2] }; });
+}
+function holidayRanges(){
+  if (!Array.isArray(state.holidayRanges)) state.holidayRanges = defaultHolidayRanges();
+  return state.holidayRanges;
+}
+function holidaySet(){
+  const set = new Set();
+  holidayRanges().forEach(function(r){
+    if (!r.start || !r.end) return;
+    let d = r.start, guard = 0;
+    while (d <= r.end && guard < 400) { set.add(d); d = addDays(d, 1); guard++; }
+  });
+  return set;
+}
+function invalidateNoteDates(){ noteDatesCache = null; }
+function isNoteDay(date){
+  if (date < NOTE_START || date > NOTE_END) return false;
+  const dow = parseD(date).getDay();
+  if (dow !== 1 && dow !== 3 && dow !== 5) return false;
+  return !holidaySet().has(date);
+}
+function allNoteDates(){
+  if (noteDatesCache) return noteDatesCache;
+  const set = holidaySet();
+  const arr = [];
+  let d = NOTE_START;
+  while (d <= NOTE_END) {
+    const dow = parseD(d).getDay();
+    if ((dow === 1 || dow === 3 || dow === 5) && !set.has(d)) arr.push(d);
+    d = addDays(d, 1);
+  }
+  noteDatesCache = arr;
+  return arr;
+}
+function noteCheck(date){ return state.noteChecks[date] || {}; }
+function noteSubjectClass(name){
+  const i = NOTE_SUBJECTS.indexOf(name);
+  return 'note-subject c' + (i >= 0 ? i : 11);
+}
+function noteSubjectProgress(name){
+  const v = state.noteSubjectProgress ? state.noteSubjectProgress[name] : undefined;
+  return typeof v === 'number' ? v : 0;
+}
+function previewNoteSubjectProgress(i, val){
+  const v = clamp(num(val, 0), 0, 100);
+  const pct = document.getElementById('sp-' + i);
+  if (pct) pct.textContent = v + '%';
+}
+function setNoteSubjectProgress(i, val){
+  const name = NOTE_SUBJECTS[i];
+  if (!name) return;
+  if (!state.noteSubjectProgress) state.noteSubjectProgress = {};
+  state.noteSubjectProgress[name] = clamp(num(val, 0), 0, 100);
+  save();
+  const pct = document.getElementById('sp-' + i);
+  if (pct) pct.textContent = state.noteSubjectProgress[name] + '%';
+}
+function allQuarters(){
+  const arr = [];
+  for (let y = 2024; y <= 2027; y++) {
+    for (let q = 1; q <= 4; q++) {
+      const start = toDateStr(new Date(y, (q - 1) * 3, 1));
+      const end = toDateStr(new Date(y, q * 3, 0));
+      if (end < NOTE_START || start > NOTE_END) continue;
+      arr.push({ key: y + '-Q' + q, year: y, q: q, start: start, end: end });
+    }
+  }
+  return arr;
+}
+function getNoteMonth(){
+  if (!noteMonth) noteMonth = todayStr().slice(0, 7);
+  if (noteMonth < '2024-10') noteMonth = '2024-10';
+  if (noteMonth > '2027-09') noteMonth = '2027-09';
+  return noteMonth;
+}
+function moveNoteMonth(delta){
+  const p = getNoteMonth().split('-');
+  let y = Number(p[0]), m = Number(p[1]) + delta;
+  if (m < 1) { m = 12; y--; }
+  if (m > 12) { m = 1; y++; }
+  noteMonth = y + '-' + pad(m);
+  getNoteMonth();
+  render();
+}
+function gotoThisMonth(){ noteMonth = todayStr().slice(0, 7); render(); }
+function gotoEarliestIncomplete(){
+  const today = todayStr();
+  const target = allNoteDates().find(function(d){
+    const c = noteCheck(d);
+    return d <= today && (!c.study || !c.case);
+  });
+  if (!target) { toast('没有未完成的笔记任务'); return; }
+  noteMonth = target.slice(0, 7);
+  render();
+  setTimeout(function(){
+    const el = document.getElementById('note-' + target);
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 60);
+}
+function toggleNote(date, kind){
+  const c = Object.assign({}, noteCheck(date));
+  c[kind] = !c[kind];
+  state.noteChecks[date] = c;
+  save(); render();
+}
+/* 学习笔记：先选科目，再标记完成 */
+function openStudyNote(date){
+  const c = noteCheck(date);
+  const done = !!c.study;
+  const cur = done ? (c.studySubject || '') : '';
+  const wd = WEEK_NAMES[parseD(date).getDay()];
+  const names = NOTE_SUBJECTS.slice();
+  if (cur && names.indexOf(cur) < 0) names.unshift(cur);
+  const options = '<option value="">（不指定科目）</option>'
+    + names.map(function(n){
+        return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>';
+      }).join('');
+  openModal({
+    title: (done ? '编辑' : '记录') + '学习笔记',
+    submitText: done ? '保存' : '标记完成',
+    html: '<div class="muted small" style="margin-bottom:10px">' + date + '　' + wd + '</div>'
+      + '<label class="field"><span>科目</span><select name="subject">' + options + '</select></label>'
+      + '<div class="muted small">选好科目后再标记完成，笔记会按科目归类。</div>'
+      + (done
+          ? '<div style="margin-top:12px"><button type="button" class="btn tiny danger" onclick="undoStudyNote(\'' + date + '\')">撤销完成</button></div>'
+          : ''),
+    onSubmit: function(fd){
+      const cc = Object.assign({}, noteCheck(date));
+      cc.study = true;
+      const name = String(fd.get('subject') || '');
+      if (name) cc.studySubject = name; else delete cc.studySubject;
+      state.noteChecks[date] = cc;
+      save(); render();
+      toast(done ? '已保存' : (name ? '已记录 · ' + name : '已标记完成'));
+      return true;
+    }
+  });
+}
+function undoStudyNote(date){
+  const cc = Object.assign({}, noteCheck(date));
+  cc.study = false;
+  delete cc.studySubject;
+  state.noteChecks[date] = cc;
+  closeModal(); save(); render(); toast('已撤销');
+}
+function toggleQuarter(key){
+  state.quarterChecks[key] = !state.quarterChecks[key];
+  save(); render();
+  toast(state.quarterChecks[key] ? '已标记完成' : '已撤销');
+}
+function addHoliday(){
+  const label = document.getElementById('holiday-label').value.trim() || '自定义节假日';
+  const start = document.getElementById('holiday-start').value;
+  const end = document.getElementById('holiday-end').value || start;
+  if (!start) { toast('请选择开始日期'); return; }
+  if (end < start) { toast('结束日期不能早于开始日期'); return; }
+  state.holidayRanges.push({ id: uid(), label: label, start: start, end: end });
+  invalidateNoteDates(); save(); render(); toast('已添加节假日');
+}
+function removeHoliday(id){
+  state.holidayRanges = holidayRanges().filter(function(r){ return r.id !== id; });
+  invalidateNoteDates(); save(); render(); toast('已删除');
+}
+function todayNoteAlert(){
+  const t = todayStr();
+  if (!isNoteDay(t)) return '';
+  const c = noteCheck(t);
+  if (c.study && c.case) return '';
+  const need = [];
+  if (!c.study) need.push('学习笔记');
+  if (!c.case) need.push('跟师医案');
+  return '<div class="alert" style="background:var(--jade-soft);border-color:#c9dccf;color:#2f5240">今天是笔记日，还差：'
+    + need.join('、') + '。<button class="link" onclick="setView(\'notes\')">去记录 →</button></div>';
+}
+
+function noteSubjectProgressCard(){
+  return '<div class="card" style="margin-top:16px">'
+    + '<div class="card-head"><h2>分科目完成度</h2><span class="muted small">按自己的判断拖动设置</span></div>'
+    + '<div class="subj-progress-grid">'
+    + NOTE_SUBJECTS.map(function(n, i){
+        const v = noteSubjectProgress(n);
+        return '<div class="subj-progress">'
+          + '<span class="' + noteSubjectClass(n) + '">' + esc(n) + '</span>'
+          + '<input type="range" min="0" max="100" step="5" value="' + v + '"'
+          + ' style="accent-color:' + NOTE_SUBJECT_COLORS[i] + '"'
+          + ' oninput="previewNoteSubjectProgress(' + i + ',this.value)"'
+          + ' onchange="setNoteSubjectProgress(' + i + ',this.value)" aria-label="' + esc(n) + ' 完成度">'
+          + '<b class="subj-pct" id="sp-' + i + '">' + v + '%</b>'
+          + '</div>';
+      }).join('')
+    + '</div></div>';
+}
+
+function viewNotes(){
+  const today = todayStr();
+  const dates = allNoteDates();
+  const dueDates = dates.filter(function(d){ return d <= today; });
+  const quarters = allQuarters();
+  const dueQ = quarters.filter(function(q){ return q.end < today; });
+  let studyDone = 0, caseDone = 0;
+  dueDates.forEach(function(d){ const c = noteCheck(d); if (c.study) studyDone++; if (c.case) caseDone++; });
+  const qDone = dueQ.filter(function(q){ return !!state.quarterChecks[q.key]; }).length;
+  const totalItems = dueDates.length * 2 + dueQ.length;
+  const doneItems = studyDone + caseDone + qDone;
+  const rate = totalItems ? doneItems / totalItems * 100 : 100;
+
+  const ym = getNoteMonth();
+  const y = ym.slice(0, 4), mo = Number(ym.slice(5, 7));
+  const mDates = dates.filter(function(d){ return d.slice(0, 7) === ym; });
+  const hSet = holidaySet();
+  let hInMonth = 0;
+  let cursor = ym + '-01';
+  while (cursor.slice(0, 7) === ym) { if (hSet.has(cursor)) hInMonth++; cursor = addDays(cursor, 1); }
+
+  const rows = mDates.map(function(d){
+    const c = noteCheck(d);
+    const wd = WEEK_NAMES[parseD(d).getDay()];
+    const overdue = d < today && (!c.study || !c.case);
+    const isToday = d === today;
+    let tag = '';
+    if (isToday) tag = '<span class="tag">今天</span>';
+    else if (overdue) tag = '<span class="tag">逾期 ' + diffDays(d, today) + ' 天</span>';
+    return '<div class="note-row' + (overdue ? ' overdue' : '') + (isToday ? ' today' : '') + '" id="note-' + d + '">'
+      + '<div class="note-date"><b>' + mo + ' 月 ' + Number(d.slice(8, 10)) + ' 日</b><span class="wd">' + wd + '</span>'
+      + (c.study && c.studySubject ? '<span class="' + noteSubjectClass(c.studySubject) + '">' + esc(c.studySubject) + '</span>' : '')
+      + tag
+      + '</div>'
+      + '<div class="note-actions">'
+      + '<button class="note-toggle' + (c.study ? ' done' : '') + '" onclick="openStudyNote(\'' + d + '\')"><span class="chk">' + (c.study ? '✓' : '○') + '</span>学习笔记</button>'
+      + '<button class="note-toggle' + (c.case ? ' done' : '') + '" onclick="toggleNote(\'' + d + '\',\'case\')"><span class="chk">' + (c.case ? '✓' : '○') + '</span>跟师医案</button>'
+      + '</div></div>';
+  }).join('');
+
+  return ''
+    + '<div class="stats">'
+    + statCard('学习笔记', studyDone + '<small>/ ' + dueDates.length + ' 篇</small>', '未完成 ' + Math.max(0, dueDates.length - studyDone) + ' 篇 · 全周期目标 ' + dates.length + ' 篇')
+    + statCard('跟师医案', caseDone + '<small>/ ' + dueDates.length + ' 篇</small>', '未完成 ' + Math.max(0, dueDates.length - caseDone) + ' 篇 · 全周期目标 ' + dates.length + ' 篇')
+    + statCard('季度学习心得', qDone + '<small>/ ' + dueQ.length + ' 篇</small>', '未完成 ' + Math.max(0, dueQ.length - qDone) + ' 篇 · 全周期 ' + quarters.length + ' 篇')
+    + statCard('总完成率', Math.round(rate) + '<small>%</small>', '截至 ' + today + '，应完成 ' + totalItems + ' 项', rate)
+    + '</div>'
+    + '<div class="alert" style="background:var(--jade-soft);border-color:#c9dccf;color:#2f5240">计划周期 2024-10-01 至 2027-09-30：每周一、三、五各写 1 篇学习笔记 + 1 篇跟师医案，每季度 1 篇学习心得。已按法定节假日放假安排排除。</div>'
+    + '<div class="card">'
+    + '<div class="card-head">'
+    + '<div style="display:flex;align-items:center;gap:10px">'
+    + '<button class="btn tiny" onclick="moveNoteMonth(-1)">←</button>'
+    + '<h2>' + y + ' 年 ' + mo + ' 月</h2>'
+    + '<button class="btn tiny" onclick="moveNoteMonth(1)">→</button>'
+    + '</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    + '<button class="btn tiny ghost" onclick="gotoThisMonth()">回到本月</button>'
+    + '<button class="btn tiny" onclick="gotoEarliestIncomplete()">定位最早未完成</button>'
+    + '</div>'
+    + '</div>'
+    + '<div class="muted small" style="margin-bottom:6px">本月 ' + mDates.length + ' 个笔记日（每个笔记日 2 篇），已排除 ' + hInMonth + ' 天节假日。</div>'
+    + (rows || '<div class="empty">本月没有需要写笔记的日期</div>')
+    + '</div>'
+    + noteSubjectProgressCard()
+    + '<div class="card" style="margin-top:16px">'
+    + '<div class="card-head"><h2>季度学习心得</h2><span class="muted small">应完成 ' + dueQ.length + ' / 全周期 ' + quarters.length + '</span></div>'
+    + '<div class="quarter-grid">'
+    + quarters.map(function(q){
+        const done = !!state.quarterChecks[q.key];
+        const isDue = q.end < today;
+        const label = done ? '已完成' : (isDue ? '待完成' : '未到期');
+        return '<div class="quarter-card' + (done ? ' done' : (isDue ? ' due' : '')) + '">'
+          + '<div class="q-title">' + q.year + ' 年 Q' + q.q + '</div>'
+          + '<div class="muted small">' + q.start + ' ~ ' + q.end + '</div>'
+          + '<div class="q-foot"><span class="q-status">' + label + '</span>'
+          + '<button class="btn tiny' + (done ? '' : ' primary') + '" onclick="toggleQuarter(\'' + q.key + '\')">' + (done ? '撤销' : '标记完成') + '</button></div>'
+          + '</div>';
+      }).join('')
+    + '</div></div>'
+    + '<div class="card" style="margin-top:16px">'
+    + '<details><summary style="cursor:pointer;font-family:\'Songti SC\',serif;font-size:16px">节假日设置（当前排除 ' + holidaySet().size + ' 天）</summary>'
+    + '<p class="muted small">默认按国务院放假安排预置，2027 年为预排。官方公布后如有调整，可删除或新增；修改后所有统计立即重算。</p>'
+    + holidayRanges().map(function(r){
+        return '<div class="holiday-row"><span>' + esc(r.label) + '</span><span class="muted small">' + r.start + ' ~ ' + r.end + '</span>'
+          + '<button class="btn tiny danger" onclick="removeHoliday(\'' + r.id + '\')">删除</button></div>';
+      }).join('')
+    + '<div class="holiday-add">'
+    + '<label class="field" style="flex:1;min-width:120px"><span>名称</span><input id="holiday-label" placeholder="如：州庆"></label>'
+    + '<label class="field"><span>开始</span><input id="holiday-start" type="date"></label>'
+    + '<label class="field"><span>结束</span><input id="holiday-end" type="date"></label>'
+    + '<button class="btn primary" onclick="addHoliday()">添加</button>'
+    + '</div></details>'
+    + '</div>';
+}
+
+/* ============ 视频学习规划 ============ */
+/* 视频目录：G:\学习相关\中医学习\师承学习\26考点精讲视频（笔试） */
+const VIDEO_SUBJECTS = [
+  { key: '中基', name: '中医基础理论', color: '#6f9a83', videos: [
+    { name: '中基1', size: 203, dur: 90 },
+    { name: '中基2', size: 243, dur: 90 },
+    { name: '中基3', size: 212, dur: 90 },
+    { name: '中基4', size: 223, dur: 90 },
+    { name: '中基5', size: 232, dur: 90 }
+  ]},
+  { key: '中诊', name: '中医诊断学', color: '#5b7fb0', videos: [
+    { name: '中诊1', size: 217, dur: 90 },
+    { name: '中诊2', size: 231, dur: 90 },
+    { name: '中诊3', size: 222, dur: 90 },
+    { name: '中诊4', size: 211, dur: 90 },
+    { name: '中诊5', size: 226, dur: 90 },
+    { name: '中诊6', size: 375, dur: 120 },
+    { name: '中诊7', size: 226, dur: 90 }
+  ]},
+  { key: '中药', name: '中药学', color: '#b58a3c', videos: [
+    { name: '中药1', size: 707, dur: 120 },
+    { name: '中药2', size: 221, dur: 90 },
+    { name: '中药3', size: 236, dur: 90 },
+    { name: '中药4', size: 214, dur: 90 },
+    { name: '中药5', size: 238, dur: 90 },
+    { name: '中药6', size: 218, dur: 90 },
+    { name: '中药7', size: 213, dur: 90 }
+  ]},
+  { key: '方剂', name: '方剂学', color: '#8a6cb0', videos: [
+    { name: '方剂1', size: 411, dur: 120 },
+    { name: '方剂2', size: 403, dur: 120 },
+    { name: '方剂3', size: 374, dur: 120 },
+    { name: '方剂4', size: 382, dur: 120 },
+    { name: '方剂5', size: 395, dur: 120 },
+    { name: '方剂6', size: 325, dur: 90 },
+    { name: '方剂7', size: 457, dur: 120 }
+  ]},
+  { key: '中外', name: '中医外科学', color: '#69848c', videos: [
+    { name: '中外1', size: 4110, dur: 180 },
+    { name: '中外2', size: 3368, dur: 150 },
+    { name: '中外3', size: 2679, dur: 120 },
+    { name: '中外4', size: 2255, dur: 120 },
+    { name: '中外5', size: 2361, dur: 120 },
+    { name: '中外6', size: 2254, dur: 120 },
+    { name: '中外7', size: 1964, dur: 90 },
+    { name: '中外8（助理不考）', size: 1299, dur: 60 }
+  ]},
+  { key: '中妇', name: '中医妇科学', color: '#b56584', videos: [
+    { name: '中妇1', size: 1161, dur: 90 },
+    { name: '中妇2', size: 2471, dur: 120 },
+    { name: '中妇3', size: 1943, dur: 90 },
+    { name: '中妇4', size: 1723, dur: 90 },
+    { name: '中妇5', size: 538, dur: 60 },
+    { name: '中妇6', size: 3261, dur: 150 },
+    { name: '中妇7', size: 596, dur: 60 },
+    { name: '中妇8', size: 3310, dur: 150 },
+    { name: '中妇9（助理不考）', size: 1859, dur: 90 }
+  ]},
+  { key: '中内', name: '中医内科学', color: '#b56a52', videos: [
+    { name: '中内1', size: 3370, dur: 150 },
+    { name: '中内2', size: 3413, dur: 150 },
+    { name: '中内3', size: 3502, dur: 150 },
+    { name: '中内4', size: 3125, dur: 150 },
+    { name: '中内5', size: 3148, dur: 150 },
+    { name: '中内6', size: 3102, dur: 150 }
+  ]},
+  { key: '儿科', name: '中医儿科学', color: '#b8793a', videos: [
+    { name: '中医儿科1', size: 281, dur: 60 },
+    { name: '中医儿科2', size: 241, dur: 60 },
+    { name: '中医儿科3', size: 267, dur: 60 },
+    { name: '中医儿科4', size: 247, dur: 60 },
+    { name: '中医儿科5', size: 272, dur: 60 },
+    { name: '中医儿科6', size: 249, dur: 60 },
+    { name: '中医儿科7', size: 253, dur: 60 },
+    { name: '中医儿科8', size: 259, dur: 60 },
+    { name: '中医儿科9', size: 246, dur: 60 }
+  ]},
+  { key: '针灸', name: '针灸学', color: '#4f908a', videos: [
+    { name: '针灸1', size: 1250, dur: 90 },
+    { name: '针灸学2', size: 3953, dur: 150 },
+    { name: '针灸学3（1）', size: 1850, dur: 90 },
+    { name: '针灸学3（2）', size: 1680, dur: 90 },
+    { name: '针灸学4', size: 3663, dur: 150 },
+    { name: '针灸学5', size: 3376, dur: 150 },
+    { name: '针灸学6', size: 3716, dur: 150 },
+    { name: '针灸学7', size: 3330, dur: 150 }
+  ]}
+];
+
+/* 展开为扁平视频列表 */
+const VIDEO_LIST = [];
+VIDEO_SUBJECTS.forEach(function(s){
+  s.videos.forEach(function(v, i){
+    VIDEO_LIST.push({
+      id: s.key + '-' + (i + 1),
+      subjectKey: s.key,
+      subjectName: s.name,
+      color: s.color,
+      name: v.name,
+      size: v.size,
+      dur: v.dur,
+      order: i + 1
+    });
+  });
+});
+const VIDEO_MAP = {};
+VIDEO_LIST.forEach(function(v){ VIDEO_MAP[v.id] = v; });
+
+/* 复习间隔（天）：第 1、2、4、7、15 天复习 */
+const VIDEO_REVIEW_STEPS = [1, 2, 4, 7, 15];
+
+/* 视频科目 key → 师承学习科目名称 的映射 */
+const VIDEO_TO_SUBJECT = {
+  '中基': '中医基础理论',
+  '中诊': '中医诊断学',
+  '中药': '中药学',
+  '方剂': '方剂学',
+  '中外': '中医外科学',
+  '中妇': '中医妇科学',
+  '中内': '中医内科学',
+  '儿科': '中医儿科学',
+  '针灸': '针灸学'
+};
+/* 反向映射 */
+const SUBJECT_TO_VIDEO = {};
+Object.keys(VIDEO_TO_SUBJECT).forEach(function(k){ SUBJECT_TO_VIDEO[VIDEO_TO_SUBJECT[k]] = k; });
+
+/* 查找师承学习科目对应的视频科目 key */
+function findVideoKeyBySubject(subjectName){
+  return SUBJECT_TO_VIDEO[subjectName] || null;
+}
+/* 查找视频科目对应的师承学习科目 */
+function findExamSubjectByVideoKey(videoKey){
+  const name = VIDEO_TO_SUBJECT[videoKey];
+  if (!name) return null;
+  return state.subjects.find(function(s){ return s.name === name && s.track === TRACK_EXAM; }) || null;
+}
+/* 获取某师承学习科目的视频进度 */
+function examSubjectVideoProgress(subjectName){
+  const key = findVideoKeyBySubject(subjectName);
+  if (!key) return null;
+  const vs = VIDEO_LIST.filter(function(v){ return v.subjectKey === key; });
+  const done = vs.filter(function(v){ return videoState(v.id).done; }).length;
+  return { key: key, total: vs.length, done: done, pct: vs.length ? Math.round(done / vs.length * 100) : 0 };
+}
+/* 获取某视频科目的师承学习科目进度 */
+function videoSubjectExamProgress(videoKey){
+  const s = findExamSubjectByVideoKey(videoKey);
+  if (!s) return null;
+  return { subject: s, pct: subjectProgress(s.id) };
+}
+/* 视频完成时联动更新师承学习科目状态 */
+function syncVideoToExamSubject(videoKey){
+  const s = findExamSubjectByVideoKey(videoKey);
+  if (!s) return;
+  const vp = examSubjectVideoProgress(s.name);
+  if (!vp) return;
+  const cs = chaptersOf(s.id);
+  if (!cs.length) return;
+  /* 视频全部学完 → 所有章节标记为已学完 */
+  if (vp.pct >= 100) {
+    cs.forEach(function(c){
+      if (c.status !== '已掌握') { c.status = '已学完'; if (c.mastery < 60) c.mastery = 60; }
+    });
+  }
+  /* 视频开始学 → 科目标记为学习中 */
+  else if (vp.done > 0) {
+    cs.forEach(function(c){
+      if (c.status === '未开始') c.status = '学习中';
+    });
+  }
+}
+
+function videoState(id){
+  if (!state.videoProgress) state.videoProgress = {};
+  return state.videoProgress[id] || { done: false, doneDate: null, reviewCount: 0, nextReview: null };
+}
+function setVideoState(id, patch){
+  if (!state.videoProgress) state.videoProgress = {};
+  state.videoProgress[id] = Object.assign(videoState(id), patch);
+}
+function videoSubjectProgress(key){
+  const vs = VIDEO_LIST.filter(function(v){ return v.subjectKey === key; });
+  const done = vs.filter(function(v){ return videoState(v.id).done; }).length;
+  return vs.length ? Math.round(done / vs.length * 100) : 0;
+}
+function videoOverallProgress(){
+  const done = VIDEO_LIST.filter(function(v){ return videoState(v.id).done; }).length;
+  return VIDEO_LIST.length ? Math.round(done / VIDEO_LIST.length * 100) : 0;
+}
+function videoDueReviews(){
+  const t = todayStr();
+  return VIDEO_LIST.filter(function(v){
+    const s = videoState(v.id);
+    return s.done && s.nextReview && s.nextReview <= t;
+  }).sort(function(a, b){
+    return String(videoState(a.id).nextReview).localeCompare(String(videoState(b.id).nextReview));
+  });
+}
+function videoUpcomingReviews(days){
+  const t = todayStr(), end = addDays(t, days || 7);
+  return VIDEO_LIST.filter(function(v){
+    const s = videoState(v.id);
+    return s.done && s.nextReview && s.nextReview > t && s.nextReview <= end;
+  }).sort(function(a, b){
+    return String(videoState(a.id).nextReview).localeCompare(String(videoState(b.id).nextReview));
+  });
+}
+function videoNextNew(){
+  /* 按科目顺序找到第一个未完成的视频 */
+  for (let i = 0; i < VIDEO_LIST.length; i++) {
+    if (!videoState(VIDEO_LIST[i].id).done) return VIDEO_LIST[i];
+  }
+  return null;
+}
+function videoNextNewInSubject(key){
+  const vs = VIDEO_LIST.filter(function(v){ return v.subjectKey === key; });
+  for (let i = 0; i < vs.length; i++) {
+    if (!videoState(vs[i].id).done) return vs[i];
+  }
+  return null;
+}
+
+/* 每日任务：先复习，再学新内容 */
+function videoTodayTasks(){
+  const due = videoDueReviews();
+  const tasks = [];
+  let usedMin = 0;
+  const dailyBudget = state.settings.dailyGoal || 90;
+
+  /* 复习任务 */
+  due.forEach(function(v){
+    tasks.push({ type: 'review', video: v, minutes: 30 });
+    usedMin += 30;
+  });
+
+  /* 新学任务 */
+  const next = videoNextNew();
+  if (next && usedMin < dailyBudget) {
+    tasks.push({ type: 'new', video: next, minutes: next.dur });
+    usedMin += next.dur;
+  }
+
+  return tasks;
+}
+
+function videoMarkDone(id){
+  const v = VIDEO_MAP[id];
+  if (!v) return;
+  const s = videoState(id);
+  const today = todayStr();
+  setVideoState(id, {
+    done: true,
+    doneDate: today,
+    reviewCount: 0,
+    nextReview: addDays(today, VIDEO_REVIEW_STEPS[0])
+  });
+  syncVideoToExamSubject(v.subjectKey);
+  save(); render();
+  toast('已完成「' + v.name + '」，' + VIDEO_REVIEW_STEPS[0] + ' 天后复习');
+}
+function videoMarkReview(id){
+  const v = VIDEO_MAP[id];
+  if (!v) return;
+  const s = videoState(id);
+  const today = todayStr();
+  const cnt = s.reviewCount + 1;
+  const stepIdx = Math.min(cnt, VIDEO_REVIEW_STEPS.length - 1);
+  setVideoState(id, {
+    reviewCount: cnt,
+    nextReview: cnt >= VIDEO_REVIEW_STEPS.length ? null : addDays(today, VIDEO_REVIEW_STEPS[stepIdx])
+  });
+  save(); render();
+  toast(cnt >= VIDEO_REVIEW_STEPS.length
+    ? '「' + v.name + '」复习完毕'
+    : '已复习「' + v.name + '」，下次 ' + VIDEO_REVIEW_STEPS[stepIdx] + ' 天后');
+}
+function videoUndoDone(id){
+  const v = VIDEO_MAP[id];
+  setVideoState(id, { done: false, doneDate: null, reviewCount: 0, nextReview: null });
+  if (v) syncVideoToExamSubject(v.subjectKey);
+  save(); render(); toast('已撤销完成');
+}
+
+function viewVideoPlan(){
+  const today = todayStr();
+  const tasks = videoTodayTasks();
+  const due = videoDueReviews();
+  const soon = videoUpcomingReviews(7);
+  const overall = videoOverallProgress();
+  const totalMin = VIDEO_LIST.reduce(function(a, v){ return a + v.dur; }, 0);
+  const doneMin = VIDEO_LIST.filter(function(v){ return videoState(v.id).done; }).reduce(function(a, v){ return a + v.dur; }, 0);
+
+  let html = '';
+
+  /* 今日任务卡片 */
+  html += '<div class="card" style="margin-bottom:16px;border-left:4px solid var(--cinnabar)">'
+    + '<div class="card-head"><h2>今日任务 · ' + today + '</h2><span class="muted small">' + tasks.length + ' 项</span></div>';
+  if (!tasks.length) {
+    html += '<div class="empty">今天没有安排。去下方视频列表里选一个开始学习吧。</div>';
+  } else {
+    tasks.forEach(function(t){
+      const v = t.video;
+      const s = videoState(v.id);
+      html += '<div class="due-item" style="align-items:center">'
+        + '<div style="min-width:0;flex:1">'
+        + '<div class="due-title">'
+        + '<span class="tag" style="background:' + (t.type === 'review' ? '#e8f0e6;color:#3f6b52' : '#f5e8dc;color:#a63a2e') + '">' + (t.type === 'review' ? '复习' : '新学') + '</span> '
+        + esc(v.name)
+        + '</div>'
+        + '<div class="muted small">' + esc(v.subjectName) + ' · ' + fmtMin(t.minutes) + (t.type === 'review' ? ' · 第 ' + (s.reviewCount + 1) + ' 次复习' : '') + '</div>'
+        + '</div>'
+        + '<div class="due-actions">'
+        + (t.type === 'review'
+            ? '<button class="btn tiny primary" onclick="videoMarkReview(\'' + v.id + '\')">复习完成</button>'
+            : '<button class="btn tiny primary" onclick="videoMarkDone(\'' + v.id + '\')">标记完成</button>')
+        + '</div></div>';
+    });
+  }
+  html += '</div>';
+
+  /* 进度总览 */
+  html += '<div class="stats">'
+    + statCard('总进度', overall + '<small>%</small>', VIDEO_LIST.filter(function(v){ return videoState(v.id).done; }).length + ' / ' + VIDEO_LIST.length + ' 个视频', overall)
+    + statCard('已学时长', fmtMin(doneMin), '总时长约 ' + fmtMin(totalMin))
+    + statCard('待复习', due.length + '<small>项</small>', due.length ? '最早 ' + due[0].nextReview : '暂无')
+    + statCard('未来 7 天复习', soon.length + '<small>项</small>', soon.length ? '最近 ' + soon[0].nextReview : '暂无')
+    + '</div>';
+
+  /* 按科目展示视频列表 */
+  VIDEO_SUBJECTS.forEach(function(subj){
+    const vs = VIDEO_LIST.filter(function(v){ return v.subjectKey === subj.key; });
+    const pct = videoSubjectProgress(subj.key);
+    const doneCount = vs.filter(function(v){ return videoState(v.id).done; }).length;
+    const isOpen = expanded.has('vsubj-' + subj.key);
+    /* 关联的师承学习科目 */
+    const linked = videoSubjectExamProgress(subj.key);
+
+    html += '<div class="card subject-card">'
+      + '<div class="subject-head">'
+      + '<div class="subject-left">'
+      + '<div class="subject-name"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + subj.color + ';margin-right:8px"></span>' + esc(subj.name)
+      + '<span class="tag" style="background:#f0ece4;font-size:11px;margin-left:8px">' + doneCount + ' / ' + vs.length + '</span>'
+      + (linked ? '<span class="tag" style="background:#e8f0e6;color:#3f6b52;font-size:11px;margin-left:4px">已关联章节</span>' : '<span class="tag" style="background:#f5e8dc;color:#a63a2e;font-size:11px;margin-left:4px">未关联</span>')
+      + '</div>'
+      + '<div class="subject-meta"><span>' + vs.length + ' 个视频</span><span>约 ' + fmtMin(vs.reduce(function(a, v){ return a + v.dur; }, 0)) + '</span>'
+      + (linked ? '<span>章节进度 ' + Math.round(linked.pct) + '%</span>' : '<span style="color:#a63a2e">科目章节中无此科目</span>')
+      + '</div>'
+      + '</div>'
+      + '<div class="subject-right">'
+      + '<div class="progress-wrap"><div class="mini-bar"><i style="width:' + pct + '%;background:' + subj.color + '"></i></div></div>'
+      + '<div class="progress-num">' + pct + '%</div>'
+      + '<button class="btn tiny" onclick="toggleSubject(\'vsubj-' + subj.key + '\')">' + (isOpen ? '收起' : '展开') + '</button>'
+      + '</div></div>';
+
+    if (isOpen) {
+      html += '<div class="subject-body" style="padding:8px 16px 14px">';
+      vs.forEach(function(v){
+        const s = videoState(v.id);
+        const isDone = s.done;
+        const isDue = isDone && s.nextReview && s.nextReview <= today;
+        html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0ece4' + (isDue ? ';background:#fdf6ee' : '') + '">'
+          + '<div style="flex:1;min-width:0">'
+          + '<div style="font-weight:500">' + esc(v.name)
+          + (isDone ? ' <span style="color:#3f6b52;font-size:12px">✓ 已学</span>' : '')
+          + (isDue ? ' <span style="color:#a63a2e;font-size:12px">· 待复习</span>' : '')
+          + '</div>'
+          + '<div class="muted small">' + fmtMin(v.dur) + ' · ' + (v.size >= 1000 ? (v.size / 1000).toFixed(1) + ' GB' : v.size + ' MB')
+          + (isDone && s.doneDate ? ' · ' + s.doneDate + ' 学完' : '')
+          + (isDone && s.nextReview ? ' · 下次复习 ' + s.nextReview : '')
+          + (isDone && !s.nextReview ? ' · 复习完毕' : '')
+          + '</div>'
+          + '</div>'
+          + '<div style="display:flex;gap:6px;flex-shrink:0">'
+          + (isDone
+              ? '<button class="btn tiny ghost" onclick="videoUndoDone(\'' + v.id + '\')">撤销</button>'
+              : '<button class="btn tiny primary" onclick="videoMarkDone(\'' + v.id + '\')">标记完成</button>')
+          + '</div></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+
+  /* 说明 */
+  html += '<div class="card" style="margin-top:16px">'
+    + '<div class="card-head"><h2>学习节奏说明</h2></div>'
+    + '<p class="muted small" style="margin:0;line-height:2">'
+    + '· 每天打开本页，先完成「复习」任务，再学「新学」视频。<br>'
+    + '· 新学视频标记完成后，自动安排第 1、2、4、7、15 天复习，共 5 次。<br>'
+    + '· 复习完成后自动排下一次；5 次复习完毕后不再提醒。<br>'
+    + '· 视频时长为估算值，实际以播放为准。可在「设置」里调整每日目标时长。<br>'
+    + '· 视频文件位于：G:\\学习相关\\中医学习\\师承学习\\26考点精讲视频（笔试）'
+    + '</p></div>';
+
+  /* 关联管理 */
+  const missing = [];
+  VIDEO_SUBJECTS.forEach(function(subj){
+    if (!findExamSubjectByVideoKey(subj.key)) missing.push(subj);
+  });
+  if (missing.length) {
+    html += '<div class="card" style="margin-top:16px;border-left:4px solid #b58a3c">'
+      + '<div class="card-head"><h2>科目关联</h2><span class="muted small">' + missing.length + ' 个科目未关联</span></div>'
+      + '<p class="muted small" style="margin:0 0 12px">以下视频科目在「科目章节」中还没有对应的师承学习科目，补充后可以双向同步进度：</p>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">'
+      + missing.map(function(s){
+          return '<span class="tag" style="background:#f5e8dc;color:#a63a2e">' + esc(s.name) + '</span>';
+        }).join('')
+      + '</div>'
+      + '<button class="btn primary" onclick="autoAddMissingSubjects()">一键补充到科目章节</button>'
+      + '</div>';
+  } else {
+    html += '<div class="card" style="margin-top:16px;border-left:4px solid #3f6b52">'
+      + '<div class="card-head"><h2>科目关联</h2><span class="muted small">全部已关联</span></div>'
+      + '<p class="muted small" style="margin:0">9 个视频科目已全部关联到「科目章节」中的师承学习科目，视频进度与章节进度双向同步。</p>'
+      + '</div>';
+  }
+
+  return html;
+}
+
+/* 自动补充缺失的师承学习科目 */
+function autoAddMissingSubjects(){
+  const missing = [];
+  VIDEO_SUBJECTS.forEach(function(subj){
+    if (!findExamSubjectByVideoKey(subj.key)) missing.push(subj);
+  });
+  if (!missing.length) { toast('所有科目已关联'); return; }
+  if (!confirm('将在「科目章节」中新增 ' + missing.length + ' 个师承学习科目：\n' + missing.map(function(s){ return s.name; }).join('、') + '\n\n确定继续？')) return;
+  missing.forEach(function(subj){
+    const s = { id: uid(), name: subj.name, track: TRACK_EXAM, weight: 80, planDate: '', note: '由学习规划自动补充', createdAt: todayStr() };
+    state.subjects.push(s);
+  });
+  save(); render();
+  toast('已补充 ' + missing.length + ' 个科目，全部关联完成');
+}
+
+/* ============ 动作 ============ */
+function setSubjectFilter(t){ subjectFilter = t; render(); }
+function setLogFilter(f){ logFilter = f; render(); }
+function moveWeek(d){ summaryOffset = Math.min(0, summaryOffset + d); render(); }
+function toggleSubject(id){
+  if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+  render();
+}
+function quickCheckin(){
+  state.checkins[todayStr()] = true;
+  save(); render(); toast('今日已打卡');
+}
+function setDailyNote(v){ state.dailyNotes[todayStr()] = v; save(); toast('已保存今日小结'); }
+function setWeekNote(field, v){
+  const key = weekLogs(summaryOffset).start;
+  state.weeklyNotes[key] = state.weeklyNotes[key] || { insight: '', plan: '' };
+  state.weeklyNotes[key][field] = v;
+  save(); toast('已保存本周复盘');
+}
+function saveSettings(){
+  state.settings.name = document.getElementById('set-name').value.trim();
+  state.settings.dailyGoal = clamp(num(document.getElementById('set-goal').value, 90), 10, 600);
+  state.settings.examDate = document.getElementById('set-exam').value;
+  save(); render(); toast('设置已保存');
+}
+function setMastery(id, v){
+  const c = chapterById(id); if (!c) return;
+  c.mastery = clamp(num(v), 0, 100);
+  if (c.mastery >= 100) { c.status = '已掌握'; c.nextReview = null; }
+  save(); render();
+}
+function setStatus(id, v){
+  const c = chapterById(id); if (!c) return;
+  c.status = v;
+  if (v === '已掌握') { c.mastery = 100; c.nextReview = null; }
+  save(); render();
+}
+function setNextReview(id, v){
+  const c = chapterById(id); if (!c) return;
+  c.nextReview = v || null;
+  save(); render();
+}
+function setWeight(id, v){
+  const c = chapterById(id); if (!c) return;
+  c.weight = clamp(num(v, 3), 1, 10);
+  save(); render();
+}
+function markMastered(id){
+  const c = chapterById(id); if (!c) return;
+  c.mastery = 100; c.status = '已掌握'; c.nextReview = null;
+  save(); render(); toast('已标记为掌握');
+}
+function deleteChapter(id){
+  const c = chapterById(id); if (!c) return;
+  if (!confirm('确定删除章节「' + c.name + '」？')) return;
+  state.chapters = state.chapters.filter(function(x){ return x.id !== id; });
+  save(); render(); toast('已删除');
+}
+function deleteSubject(id){
+  const s = subjectById(id); if (!s) return;
+  const n = chaptersOf(id).length;
+  if (!confirm('确定删除科目「' + s.name + '」及其 ' + n + ' 个章节？学习记录会保留。')) return;
+  state.subjects = state.subjects.filter(function(x){ return x.id !== id; });
+  state.chapters = state.chapters.filter(function(x){ return x.subjectId !== id; });
+  expanded.delete(id);
+  save(); render(); toast('已删除科目');
+}
+function deleteLog(id){
+  if (!confirm('删除这条学习记录？')) return;
+  state.logs = state.logs.filter(function(l){ return l.id !== id; });
+  save(); render(); toast('已删除');
+}
+function copyWeekSummary(){
+  const w = weekLogs(summaryOffset);
+  let total = 0; const days = {}; const by = {};
+  w.logs.forEach(function(l){
+    total += num(l.minutes); days[l.date] = true;
+    const k = l.subjectName || '未分类';
+    by[k] = (by[k] || 0) + num(l.minutes);
+  });
+  const top = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; })[0];
+  const notes = state.weeklyNotes[w.start] || {};
+  const text = '本周学习总结（' + w.start + ' ~ ' + w.end + '）\n'
+    + '总时长：' + fmtMin(total) + '；学习 ' + Object.keys(days).length + ' 天。\n'
+    + (top ? '投入最多：' + top + '（' + fmtMin(by[top]) + '）。\n' : '')
+    + (notes.insight ? '收获与问题：' + notes.insight + '\n' : '')
+    + (notes.plan ? '下周计划：' + notes.plan + '\n' : '');
+  navigator.clipboard.writeText(text).then(function(){ toast('已复制到剪贴板'); }, function(){ toast('复制失败，请手动选择文本'); });
+}
+
+/* ============ 弹窗 ============ */
+function openModal(opt){
+  const root = document.getElementById('modal-root');
+  root.innerHTML = '<div class="modal-mask" onclick="if(event.target===this)closeModal()">'
+    + '<div class="modal"><div class="modal-head"><h3>' + esc(opt.title) + '</h3>'
+    + '<button class="modal-close" onclick="closeModal()">×</button></div>'
+    + '<form id="modal-form"><div class="modal-body">' + opt.html + '</div>'
+    + '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button>'
+    + '<button type="submit" class="btn primary">' + esc(opt.submitText || '保存') + '</button></div></form>'
+    + '</div></div>';
+  const form = document.getElementById('modal-form');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const fd = new FormData(form);
+    if (opt.onSubmit(fd) !== false) closeModal();
+  });
+  const first = form.querySelector('input,textarea,select');
+  if (first) setTimeout(function(){ first.focus(); }, 30);
+}
+function closeModal(){ document.getElementById('modal-root').innerHTML = ''; }
+
+function openSubjectModal(id){
+  const s = id ? subjectById(id) : null;
+  openModal({
+    title: s ? '编辑科目' : '新增科目',
+    html: '<label class="field"><span>科目名称</span><input name="name" required value="' + esc(s ? s.name : '') + '" placeholder="如：中医内科学"></label>'
+      + '<label class="field"><span>学习轨道</span><select name="track">' + selOptions(TRACKS, s ? s.track : TRACK_EXAM) + '</select></label>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>科目权重（1-100）</span><input name="weight" type="number" min="1" max="100" value="' + (s ? s.weight : 80) + '"></label>'
+      + '<label class="field"><span>计划完成日</span><input name="planDate" type="date" value="' + (s && s.planDate ? s.planDate : '') + '"></label>'
+      + '</div>'
+      + '<label class="field"><span>备注</span><textarea name="note" rows="2">' + esc(s ? s.note : '') + '</textarea></label>',
+    onSubmit: function(fd){
+      const name = String(fd.get('name') || '').trim();
+      if (!name) { toast('请填写科目名称'); return false; }
+      if (s) {
+        s.name = name; s.track = fd.get('track'); s.weight = clamp(num(fd.get('weight'), 80), 1, 100);
+        s.planDate = fd.get('planDate') || ''; s.note = String(fd.get('note') || '').trim();
+      } else {
+        state.subjects.push({ id: uid(), name: name, track: fd.get('track'), weight: clamp(num(fd.get('weight'), 80), 1, 100),
+          planDate: fd.get('planDate') || '', note: String(fd.get('note') || '').trim(), createdAt: todayStr() });
+      }
+      save(); render(); toast('已保存');
+    }
+  });
+}
+
+function openChapterModal(subjectId){
+  const s = subjectById(subjectId); if (!s) return;
+  openModal({
+    title: '新增章节 · ' + s.name,
+    html: '<label class="field"><span>章节名称</span><input name="name" required placeholder="如：藏象"></label>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>权重（1-10）</span><input name="weight" type="number" min="1" max="10" value="3"></label>'
+      + '<label class="field"><span>掌握度</span><input name="mastery" type="number" min="0" max="100" step="5" value="0"></label>'
+      + '</div>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>状态</span><select name="status">' + selOptions(STATUSES, '未开始') + '</select></label>'
+      + '<label class="field"><span>下次复习</span><input name="nextReview" type="date"></label>'
+      + '</div>'
+      + '<label class="field"><span>备注</span><textarea name="note" rows="2"></textarea></label>',
+    onSubmit: function(fd){
+      const name = String(fd.get('name') || '').trim();
+      if (!name) { toast('请填写章节名称'); return false; }
+      const mastery = clamp(num(fd.get('mastery')), 0, 100);
+      let status = fd.get('status');
+      if (mastery >= 100) status = '已掌握';
+      state.chapters.push({ id: uid(), subjectId: subjectId, name: name, weight: clamp(num(fd.get('weight'), 3), 1, 10),
+        mastery: mastery, status: status, reviewCount: 0, lastStudy: null,
+        nextReview: status === '已掌握' ? null : (fd.get('nextReview') || null), note: String(fd.get('note') || '').trim() });
+      expanded.add(subjectId);
+      save(); render(); toast('章节已添加');
+    }
+  });
+}
+
+function openLogDetail(id){
+  const l = state.logs.find(function(x){ return x.id === id; });
+  if (!l) return;
+  function val(text){
+    return '<div class="log-detail-val">'
+      + (text ? esc(String(text)).replace(/\n/g, '<br>') : '<span class="muted">—</span>')
+      + '</div>';
+  }
+  openModal({
+    title: '学习记录',
+    submitText: '编辑',
+    html: '<div class="field-row">'
+        + '<div class="field"><span>日期</span>' + val(l.date) + '</div>'
+        + '<div class="field"><span>时长</span>' + val(num(l.minutes) + ' 分钟') + '</div>'
+        + '</div>'
+        + '<div class="field-row">'
+        + '<div class="field"><span>类目</span>' + val(logTrack(l)) + '</div>'
+        + '<div class="field"><span>类型</span>' + val(l.type) + '</div>'
+        + '</div>'
+        + '<div class="field"><span>科目</span>' + val(l.subjectName) + '</div>'
+        + '<div class="field"><span>章节</span>' + val(l.chapterName) + '</div>'
+        + '<div class="field"><span>学了什么</span>' + val(l.content) + '</div>'
+        + '<div class="field"><span>心得 / 疑问</span>' + val(l.insight) + '</div>',
+    onSubmit: function(){
+      setTimeout(function(){ openLogModal({ log: l }); }, 10);
+    }
+  });
+}
+
+function openLogModal(preset){
+  preset = preset || {};
+  const edit = preset.log || null;
+  const presetSub = edit && edit.subjectId
+    ? subjectById(edit.subjectId)
+    : (preset.subjectId ? subjectById(preset.subjectId) : null);
+  const presetTrack = edit
+    ? (edit.track || (presetSub ? presetSub.track : TRACK_EXAM))
+    : (presetSub && presetSub.track === TRACK_LINEAGE ? TRACK_LINEAGE : TRACK_EXAM);
+  const presetChapter = preset.chapterId ? chapterById(preset.chapterId) : null;
+
+  const examSubjects = state.subjects.filter(function(s){ return s.track === TRACK_EXAM; });
+  const subjId = presetSub && presetSub.track === TRACK_EXAM
+    ? presetSub.id
+    : (examSubjects[0] ? examSubjects[0].id : '');
+  const type = (edit ? edit.type : preset.type) || '新学';
+
+  const examBlock = '<div id="log-fields-exam"' + (presetTrack === TRACK_LINEAGE ? ' class="hidden"' : '') + '>'
+    + '<label class="field"><span>学习科目</span><select name="subjectId">'
+    + (examSubjects.length
+        ? examSubjects.map(function(s){
+            return '<option value="' + s.id + '"' + (s.id === subjId ? ' selected' : '') + '>' + esc(s.name) + '</option>';
+          }).join('')
+        : '<option value="">（还没有师承学习科目，请先到「科目章节」添加）</option>')
+    + '</select></label></div>';
+
+  const lineageNames = [];
+  state.subjects.forEach(function(s){
+    if (s.track === TRACK_LINEAGE && lineageNames.indexOf(s.name) < 0) lineageNames.push(s.name);
+  });
+  state.logs.forEach(function(l){
+    if (l.track === TRACK_LINEAGE && l.subjectName && lineageNames.indexOf(l.subjectName) < 0) {
+      lineageNames.push(l.subjectName);
+    }
+  });
+  if (edit && edit.track === TRACK_LINEAGE && edit.subjectName && lineageNames.indexOf(edit.subjectName) < 0) {
+    lineageNames.push(edit.subjectName);
+  }
+
+  const lineageValue = edit && edit.track === TRACK_LINEAGE
+    ? edit.subjectName
+    : (presetSub && presetSub.track === TRACK_LINEAGE ? presetSub.name : '');
+
+  const lineageBlock = '<div id="log-fields-lineage"' + (presetTrack === TRACK_LINEAGE ? '' : ' class="hidden"') + '>'
+    + '<label class="field"><span>学习科目</span>'
+    + '<input name="subjectText" list="log-lineage-subjects" placeholder="可下拉选择，也可直接输入" value="'
+    + esc(lineageValue || '') + '">'
+    + '<datalist id="log-lineage-subjects">'
+    + lineageNames.map(function(n){ return '<option value="' + esc(n) + '"></option>'; }).join('')
+    + '</datalist></label></div>';
+
+  openModal({
+    title: edit ? '编辑学习记录' : '记录学习',
+    submitText: edit ? '保存修改' : '保存',
+    html: '<label class="field"><span>类目</span><select name="track" id="log-track">'
+      + selOptions(TRACKS, presetTrack) + '</select></label>'
+      + '<div class="field-row">'
+      + '<label class="field"><span>日期</span><input name="date" type="date" value="' + (edit ? edit.date : todayStr()) + '" required></label>'
+      + '<label class="field"><span>时长（分钟）</span><input name="minutes" type="number" min="1" max="720" value="' + (edit ? num(edit.minutes) : 30) + '" required></label>'
+      + '</div>'
+      + examBlock
+      + lineageBlock
+      + '<label class="field"><span>章节</span><input name="chapterText" placeholder="手动填写，如：藏象·五脏" value="'
+      + esc(edit ? (edit.chapterName || '') : (presetChapter ? presetChapter.name : '')) + '"></label>'
+      + '<label class="field"><span>类型</span><select name="type">' + selOptions(LOG_TYPES, type) + '</select></label>'
+      + '<label class="field"><span>学了什么</span><textarea name="content" rows="2" placeholder="如：藏象学说·五脏的生理功能">'
+      + esc(edit ? (edit.content || '') : '') + '</textarea></label>'
+      + '<label class="field"><span>心得 / 疑问</span><textarea name="insight" rows="2" placeholder="一句话即可">'
+      + esc(edit ? (edit.insight || '') : '') + '</textarea></label>'
+      + '<div class="muted small">经典经方学习的科目可下拉选择已有名称，也可直接输入新的；章节与「科目章节」中已有章节同名时，会自动关联并安排下次复习（按 1 / 2 / 4 / 7 / 15 / 30 / 60 天递进）。</div>',
+    onSubmit: function(fd){
+      const track = fd.get('track');
+      const date = fd.get('date');
+      let subjectId = '', subjectName = '';
+
+      if (track === TRACK_EXAM) {
+        subjectId = String(fd.get('subjectId') || '');
+        const subject = subjectById(subjectId);
+        if (!subject) { toast('请先在「科目章节」里添加师承学习科目'); return false; }
+        subjectName = subject.name;
+      } else {
+        subjectName = String(fd.get('subjectText') || '').trim();
+        if (!subjectName) { toast('请填写学习科目'); return false; }
+      }
+
+      const chapterName = String(fd.get('chapterText') || '').trim();
+      let chapterId = '', chapter = null;
+      if (subjectId && chapterName) {
+        chapter = chaptersOf(subjectId).find(function(c){ return c.name === chapterName; }) || null;
+        if (chapter) chapterId = chapter.id;
+      }
+
+      const minutes = clamp(num(fd.get('minutes'), 0), 1, 720);
+      const data = {
+        date: date, track: track,
+        subjectId: subjectId, subjectName: subjectName,
+        chapterId: chapterId, chapterName: chapterName,
+        type: fd.get('type'), minutes: minutes,
+        content: String(fd.get('content') || '').trim(),
+        insight: String(fd.get('insight') || '').trim()
+      };
+
+      if (edit) {
+        Object.keys(data).forEach(function(k){ edit[k] = data[k]; });
+        state.checkins[date] = true;
+        save(); render(); toast('已保存修改');
+        return true;
+      }
+
+      state.logs.push(Object.assign({ id: uid() }, data));
+
+      if (chapter) {
+        chapter.lastStudy = date;
+        chapter.reviewCount = (chapter.reviewCount || 0) + 1;
+        const step = INTERVALS[Math.min(chapter.reviewCount - 1, INTERVALS.length - 1)];
+        chapter.nextReview = addDays(date, step);
+        if (chapter.status === '未开始') chapter.status = '学习中';
+        chapter.mastery = clamp(chapter.mastery + 10, 0, 100);
+        if (chapter.mastery >= 100) { chapter.status = '已掌握'; chapter.nextReview = null; }
+      }
+      state.checkins[date] = true;
+      save(); render();
+      toast(chapter && chapter.nextReview
+        ? '已记录，下次复习：' + chapter.nextReview
+        : '已记录（未匹配到已有章节，未安排复习）');
+      return true;
+    }
+  });
+
+  const trackSel = document.getElementById('log-track');
+  if (trackSel) {
+    trackSel.addEventListener('change', function(){
+      const isExam = trackSel.value === TRACK_EXAM;
+      document.getElementById('log-fields-exam').classList.toggle('hidden', !isExam);
+      document.getElementById('log-fields-lineage').classList.toggle('hidden', isExam);
+    });
+  }
+}
+
+/* ============ 数据导入导出 ============ */
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '中医学习工作台备份-' + todayStr() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  toast('备份已导出');
+}
+function importData(input){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || !Array.isArray(data.subjects) || !Array.isArray(data.chapters)) throw new Error('格式不对');
+      if (!confirm('导入会覆盖当前数据，确定继续？')) return;
+      state = data;
+      migrateTracks(state);
+      state.logs = state.logs || [];
+      state.checkins = state.checkins || {};
+      state.dailyNotes = state.dailyNotes || {};
+      state.weeklyNotes = state.weeklyNotes || {};
+      state.noteChecks = state.noteChecks || {};
+      state.quarterChecks = state.quarterChecks || {};
+      state.videoProgress = state.videoProgress || {};
+      state.reciteItems = Array.isArray(state.reciteItems) ? state.reciteItems : [];
+      if (!Array.isArray(state.holidayRanges)) state.holidayRanges = defaultHolidayRanges();
+      state.settings = Object.assign({ name: '', dailyGoal: 90, examDate: '', notify: false }, state.settings || {});
+      invalidateNoteDates();
+      save(); render(); toast('导入成功');
+    } catch (e) { toast('导入失败：文件不是有效的备份'); }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+function resetData(){
+  if (!confirm('将清空当前数据并恢复初始示例科目，确定？')) return;
+  state = seed(); invalidateNoteDates(); save(); render(); toast('已恢复初始数据');
+}
+
+/* ============ 云同步（Supabase） ============ */
+const CLOUD_DB = 'tcm_workbench_cloud';
+let cloud = loadCloud();
+let cloudApplying = false;
+let cloudLastSync = '';
+
+function loadCloud(){
+  try {
+    const raw = localStorage.getItem(CLOUD_DB);
+    if (raw) return Object.assign({ url: '', key: '', email: '', access: '', refresh: '', exp: 0, synced: false }, JSON.parse(raw));
+  } catch(e){}
+  return { url: '', key: '', email: '', access: '', refresh: '', exp: 0, synced: false };
+}
+function saveCloud(){ try { localStorage.setItem(CLOUD_DB, JSON.stringify(cloud)); } catch(e){} }
+function cloudBase(){ return String(cloud.url || '').replace(/\/+$/, ''); }
+function cloudConfigured(){ return !!(cloud.url && cloud.key); }
+function cloudLoggedIn(){ return !!(cloud.access && cloud.refresh); }
+
+function cloudGuideHTML(){
+  const sql = 'create table if not exists workbench_sync (\n  user_id uuid primary key default auth.uid(),\n  data jsonb not null,\n  updated_at timestamptz not null default now()\n);\nalter table workbench_sync enable row level security;\ncreate policy "own select" on workbench_sync for select using (auth.uid() = user_id);\ncreate policy "own insert" on workbench_sync for insert with check (auth.uid() = user_id);\ncreate policy "own update" on workbench_sync for update using (auth.uid() = user_id);\ngrant usage on schema public to authenticated, anon;\ngrant select, insert, update on table workbench_sync to authenticated;';
+  return '<details class="cloud-guide"><summary>首次配置步骤（约 3 分钟，只需做一次）</summary>'
+    + '<div class="muted small" style="line-height:2">'
+    + '1. 打开 supabase.com 注册并新建一个免费项目。<br>'
+    + '2. 进入左侧 SQL Editor，粘贴执行下面的建表语句：'
+    + '</div>'
+    + '<pre>' + esc(sql) + '</pre>'
+    + '<div class="muted small" style="line-height:2">'
+    + '3. 进入 Authentication → Providers → Email，关闭 Confirm email（方便直接注册登录）。<br>'
+    + '4. 左下角齿轮 Project Settings → Data API 复制 Project URL；再进 API Keys 复制 publishable key（sb_publishable_ 开头）或旧版 anon public key（eyJ 开头），填到上方保存。不要用 sb_secret_ 开头的密钥。<br>'
+    + '5. 注册一个邮箱账号；其他设备打开同一网址后，用同一邮箱密码登录即可同步。<br>'
+    + '6. 手机访问：把本文件部署到 GitHub Pages，得到一个网址，手机浏览器打开即可。'
+    + '</div></details>';
+}
+
+function cloudSettingsHTML(){
+  if (!cloudConfigured()){
+    return '<p class="muted small" style="margin-top:0">填写 Supabase 项目的 URL 和 anon public key，登录后数据会自动同步到云端，手机和电脑共用一份。</p>'
+      + '<div class="cloud-row">'
+      +   '<input id="cloud-url" placeholder="https://xxxx.supabase.co">'
+      +   '<input id="cloud-key" placeholder="anon public key">'
+      +   '<button class="btn primary" onclick="cloudSaveConfig()">保存配置</button>'
+      + '</div>'
+      + cloudGuideHTML();
+  }
+  if (!cloudLoggedIn()){
+    return '<p class="muted small" style="margin-top:0">已连接 ' + esc(cloudBase()) + '。用同一个邮箱密码登录后，各设备数据自动同步。</p>'
+      + '<div class="cloud-row">'
+      +   '<input id="cloud-email" type="email" placeholder="邮箱" value="' + esc(cloud.email || '') + '">'
+      +   '<input id="cloud-pass" type="password" placeholder="密码（至少 6 位）">'
+      +   '<button class="btn primary" onclick="cloudLogin()">登录</button>'
+      +   '<button class="btn" onclick="cloudSignup()">注册</button>'
+      + '</div>'
+      + '<div class="settings-actions" style="margin-top:12px">'
+      +   '<button class="btn ghost" onclick="cloudResetConfig()">修改项目配置</button>'
+      + '</div>'
+      + cloudGuideHTML();
+  }
+  return '<p class="muted small" style="margin-top:0">已登录 ' + esc(cloud.email || '') + '。本机修改会在 1–2 秒内自动上传；打开页面或切回页面时会自动拉取云端最新数据。</p>'
+    + '<div class="settings-actions">'
+    +   '<button class="btn primary" onclick="cloudUploadNow()">立即上传到云端</button>'
+    +   '<button class="btn" onclick="cloudRestoreNow()">用云端数据覆盖本机</button>'
+    +   '<button class="btn ghost" onclick="cloudLogout()">退出登录</button>'
+    + '</div>'
+    + '<div class="cloud-status">状态：' + (cloudLastSync
+        ? '上次同步 <b>' + esc(cloudLastSync) + '</b>'
+        : (navigator.onLine ? '等待同步' : '<b style="color:#a63a2e">当前离线</b>')) + '</div>'
+    + cloudGuideHTML();
+}
+
+function cloudNormalizeUrl(raw){
+  let u = String(raw || '').trim();
+  if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try {
+    const o = new URL(u);
+    if (!/\.supabase\.co$/i.test(o.hostname)) return '';
+    return 'https://' + o.hostname;
+  } catch(e){ return ''; }
+}
+function cloudSaveConfig(){
+  const urlEl = document.getElementById('cloud-url');
+  const keyEl = document.getElementById('cloud-key');
+  const url = cloudNormalizeUrl(urlEl ? urlEl.value : '');
+  const key = ((keyEl ? keyEl.value : '') || '').trim();
+  if (!url){ toast('Project URL 应为 https://xxxx.supabase.co（粘贴时带 /rest/v1/ 也可以）'); return; }
+  if (/^sb_secret_/.test(key)){ toast('请不要用 sb_secret_ 开头的密钥，改用 publishable 或 anon public'); return; }
+  if (key.length < 20){ toast('请填写完整的 publishable / anon public key'); return; }
+  cloud.url = url; cloud.key = key;
+  saveCloud(); render(); toast('云端配置已保存，请注册或登录账号');
+}
+function cloudResetConfig(){
+  if (!confirm('清除云端地址与登录状态？本机数据不受影响。')) return;
+  cloud = { url: '', key: '', email: '', access: '', refresh: '', exp: 0, synced: false };
+  saveCloud(); render();
+}
+
+async function cloudAuthRequest(path, body){
+  const r = await fetch(cloudBase() + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: cloud.key },
+    body: JSON.stringify(body)
+  });
+  let data = null;
+  try { data = await r.json(); } catch(e){}
+  if (!r.ok){
+    const msg = (data && (data.msg || data.error_description || data.message || data.error)) || ('HTTP ' + r.status);
+    throw new Error(msg);
+  }
+  return data;
+}
+function cloudStoreSession(d){
+  if (!d || !d.access_token) return false;
+  cloud.access = d.access_token;
+  cloud.refresh = d.refresh_token;
+  cloud.exp = Date.now() + num(d.expires_in, 3600) * 1000;
+  if (d.user && d.user.email) cloud.email = d.user.email;
+  saveCloud();
+  return true;
+}
+async function cloudSignup(){
+  const email = ((document.getElementById('cloud-email') || {}).value || '').trim();
+  const pass = (document.getElementById('cloud-pass') || {}).value || '';
+  if (!email || pass.length < 6){ toast('请填写邮箱和至少 6 位密码'); return; }
+  try {
+    const d = await cloudAuthRequest('/auth/v1/signup', { email: email, password: pass });
+    cloud.email = email; saveCloud();
+    if (cloudStoreSession(d)){ toast('注册成功，正在同步…'); render(); cloudSyncAfterLogin(); }
+    else toast('注册成功，但项目还在邮箱确认状态：请到 Supabase 关闭 Confirm email，或先点邮件里的确认链接。');
+  } catch(e){ toast('注册失败：' + e.message); }
+}
+async function cloudLogin(){
+  const email = ((document.getElementById('cloud-email') || {}).value || '').trim();
+  const pass = (document.getElementById('cloud-pass') || {}).value || '';
+  if (!email || !pass){ toast('请填写邮箱和密码'); return; }
+  try {
+    const d = await cloudAuthRequest('/auth/v1/token?grant_type=password', { email: email, password: pass });
+    cloud.email = email;
+    cloudStoreSession(d);
+    toast('登录成功，正在同步…'); render(); cloudSyncAfterLogin();
+  } catch(e){ toast('登录失败：' + e.message); }
+}
+function cloudLogout(){
+  cloud.access = ''; cloud.refresh = ''; cloud.exp = 0;
+  saveCloud(); render(); toast('已退出云同步账号');
+}
+async function cloudToken(){
+  if (!cloudLoggedIn()) throw new Error('未登录');
+  if (Date.now() < cloud.exp - 60000) return cloud.access;
+  const d = await cloudAuthRequest('/auth/v1/token?grant_type=refresh_token', { refresh_token: cloud.refresh });
+  if (!cloudStoreSession(d)) throw new Error('登录已过期，请重新登录');
+  return cloud.access;
+}
+function cloudHeaders(token){
+  return { apikey: cloud.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+}
+async function cloudPull(){
+  const token = await cloudToken();
+  const r = await fetch(cloudBase() + '/rest/v1/workbench_sync?select=data,updated_at', { headers: cloudHeaders(token) });
+  if (!r.ok) throw new Error('拉取失败 HTTP ' + r.status);
+  const arr = await r.json();
+  return (arr && arr.length) ? arr[0] : null;
+}
+async function cloudPush(){
+  if (!cloudConfigured() || !cloudLoggedIn()) return;
+  try {
+    const token = await cloudToken();
+    const r = await fetch(cloudBase() + '/rest/v1/workbench_sync', {
+      method: 'POST',
+      headers: Object.assign(cloudHeaders(token), { Prefer: 'resolution=merge-duplicates' }),
+      body: JSON.stringify([{ data: state, updated_at: new Date().toISOString() }])
+    });
+    if (!r.ok){
+      let msg = 'HTTP ' + r.status;
+      try { const e = await r.json(); msg = e.message || e.hint || msg; } catch(err){}
+      throw new Error(msg);
+    }
+    cloud.synced = true; saveCloud();
+    cloudLastSync = new Date().toLocaleString();
+    if (view === 'settings') render();
+  } catch(e){
+    cloudLastSync = '';
+    toast('云端同步失败：' + e.message);
+  }
+}
+function scheduleCloudPush(){
+  if (cloudApplying || !cloudConfigured() || !cloudLoggedIn()) return;
+  clearTimeout(scheduleCloudPush._t);
+  scheduleCloudPush._t = setTimeout(function(){ cloudPush(); }, 1500);
+}
+async function cloudApplyRemote(data){
+  cloudApplying = true;
+  state = normalizeState(data);
+  invalidateNoteDates();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+  render();
+  cloudApplying = false;
+}
+async function cloudSyncAfterLogin(silent){
+  try {
+    const row = await cloudPull();
+    if (!row || !row.data){
+      await cloudPush();
+      if (!silent) toast('云端还没有数据，已上传本机数据');
+      return;
+    }
+    const remote = row.data;
+    const rt = num(remote.savedAt), lt = num(state.savedAt);
+    const first = !cloud.synced;
+    if (first){
+      const useRemote = confirm('云端已有数据。\n\n点「确定」用云端数据覆盖本机；点「取消」用本机数据覆盖云端。');
+      if (useRemote){ await cloudApplyRemote(remote); cloud.synced = true; saveCloud(); if (!silent) toast('已拉取云端数据'); }
+      else { await cloudPush(); if (!silent) toast('已用本机数据覆盖云端'); }
+      return;
+    }
+    if (rt > lt){
+      await cloudApplyRemote(remote);
+      cloud.synced = true; saveCloud();
+      cloudLastSync = new Date().toLocaleString();
+      if (!silent) toast('已拉取云端最新数据');
+      else if (view === 'settings') render();
+    } else if (lt > rt){
+      await cloudPush();
+      if (!silent) toast('已上传本机较新数据');
+    } else {
+      cloudLastSync = new Date().toLocaleString();
+      if (view === 'settings') render();
+    }
+  } catch(e){ if (!silent) toast('同步失败：' + e.message); }
+}
+async function cloudUploadNow(){
+  if (!cloudLoggedIn()){ toast('请先登录'); return; }
+  await cloudPush();
+  if (cloudLastSync) toast('已上传到云端');
+}
+async function cloudRestoreNow(){
+  if (!cloudLoggedIn()){ toast('请先登录'); return; }
+  if (!confirm('将用云端数据覆盖本机数据，确定？')) return;
+  try {
+    const row = await cloudPull();
+    if (!row || !row.data){ toast('云端还没有数据，先点「立即上传」'); return; }
+    await cloudApplyRemote(row.data);
+    cloud.synced = true; saveCloud();
+    cloudLastSync = new Date().toLocaleString();
+    toast('已恢复云端数据');
+  } catch(e){ toast('恢复失败：' + e.message); }
+}
+
+/* ============ 数据文件（File System Access） ============ */
+const FILE_DB = 'tcm_workbench_files';
+function fsSupported(){
+  return typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
+}
+function normalizeState(s){
+  s = s || {};
+  s.logs = Array.isArray(s.logs) ? s.logs : [];
+  s.checkins = s.checkins || {};
+  s.dailyNotes = s.dailyNotes || {};
+  s.weeklyNotes = s.weeklyNotes || {};
+  s.noteChecks = s.noteChecks || {};
+  s.quarterChecks = s.quarterChecks || {};
+  s.videoProgress = s.videoProgress || {};
+  s.reciteItems = Array.isArray(s.reciteItems) ? s.reciteItems : [];
+  if (!Array.isArray(s.holidayRanges)) s.holidayRanges = defaultHolidayRanges();
+  s.settings = Object.assign({ name: '', dailyGoal: 90, examDate: '', notify: false }, s.settings || {});
+  return migrateTracks(s);
+}
+function idbOpen(){
+  return new Promise(function(res, rej){
+    if (!('indexedDB' in window)) { rej(new Error('IndexedDB 不可用')); return; }
+    const req = indexedDB.open(FILE_DB, 1);
+    req.onupgradeneeded = function(){
+      if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+    };
+    req.onsuccess = function(){ res(req.result); };
+    req.onerror = function(){ rej(req.error); };
+  });
+}
+function idbSet(key, val){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = function(){ res(); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+function idbGet(key){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      const tx = db.transaction('kv', 'readonly');
+      const rq = tx.objectStore('kv').get(key);
+      rq.onsuccess = function(){ res(rq.result); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  });
+}
+function idbDel(key){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').delete(key);
+      tx.oncomplete = function(){ res(); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+async function writeToHandle(handle){
+  const writer = await handle.createWritable();
+  await writer.write(JSON.stringify(state, null, 2));
+  await writer.close();
+}
+function scheduleFileWrite(){
+  if (!fileHandle || !filePermissionGranted) return;
+  clearTimeout(scheduleFileWrite._t);
+  scheduleFileWrite._t = setTimeout(function(){
+    const h = fileHandle;
+    writeToHandle(h).catch(function(){
+      filePermissionGranted = false;
+      if (view === 'settings') render();
+    });
+  }, 400);
+}
+function flushFileWrite(){
+  if (!fileHandle || !filePermissionGranted) return;
+  writeToHandle(fileHandle).catch(function(){});
+}
+function fileStatusText(){
+  if (!fsSupported()) return '当前浏览器不支持文件直连，建议使用 Chrome 或 Edge；也可以用导出 / 导入迁移数据。';
+  if (!fileHandle) return '未绑定，数据目前只保存在浏览器本地。';
+  return '已绑定「' + esc(fileHandle.name) + '」' + (filePermissionGranted ? '，修改后自动保存。' : '，需要点「重新授权」才能读写。');
+}
+async function bindDataFile(mode){
+  if (!fsSupported()) { toast('当前浏览器不支持，请用 Chrome 或 Edge'); return; }
+  try {
+    const types = [{ description: 'JSON 数据文件', accept: { 'application/json': ['.json'] } }];
+    let handle;
+    if (mode === 'save') {
+      handle = await window.showSaveFilePicker({ suggestedName: '中医学习数据.json', types: types });
+    } else {
+      const arr = await window.showOpenFilePicker({ types: types, multiple: false });
+      handle = arr[0];
+    }
+    let perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') perm = await handle.requestPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') { toast('未获得文件读写权限'); return; }
+    if (mode === 'open') {
+      const text = await (await handle.getFile()).text();
+      if (text.trim()) {
+        const data = JSON.parse(text);
+        if (!data || !Array.isArray(data.subjects) || !Array.isArray(data.chapters)) throw new Error('不是有效的数据文件');
+        if (!confirm('将用数据文件覆盖当前页面数据，确定继续？')) return;
+        state = normalizeState(data);
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        invalidateNoteDates();
+      } else {
+        await writeToHandle(handle);
+      }
+    } else {
+      await writeToHandle(handle);
+    }
+    fileHandle = handle;
+    filePermissionGranted = true;
+    await idbSet('dataFile', handle);
+    render();
+    toast(mode === 'open' ? '已连接数据文件' : '已绑定，之后会自动保存到该文件');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('操作失败：' + (e && e.message ? e.message : '未知错误'));
+  }
+}
+async function reconnectDataFile(){
+  if (!fileHandle) { toast('请先绑定数据文件'); return; }
+  try {
+    const perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') { toast('未获得权限'); return; }
+    const text = await (await fileHandle.getFile()).text();
+    if (text.trim()) {
+      const data = JSON.parse(text);
+      if (!data || !Array.isArray(data.subjects) || !Array.isArray(data.chapters)) throw new Error('数据文件无效');
+      if (confirm('将用数据文件覆盖当前页面数据，确定继续？')) {
+        state = normalizeState(data);
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        invalidateNoteDates();
+      } else {
+        return;
+      }
+    } else {
+      await writeToHandle(fileHandle);
+    }
+    filePermissionGranted = true;
+    render();
+    toast('已重新连接数据文件');
+  } catch (e) {
+    toast('连接失败：' + (e && e.message ? e.message : ''));
+  }
+}
+async function disconnectDataFile(){
+  if (!confirm('断开后数据只保存在浏览器本地，确定？')) return;
+  fileHandle = null;
+  filePermissionGranted = false;
+  try { await idbDel('dataFile'); } catch (e) {}
+  render();
+  toast('已断开数据文件');
+}
+async function restoreDataFile(){
+  if (!fsSupported()) return;
+  try {
+    const handle = await idbGet('dataFile');
+    if (!handle) return;
+    fileHandle = handle;
+    const perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') { if (view === 'settings') render(); return; }
+    const text = await (await handle.getFile()).text();
+    if (text.trim()) {
+      const data = JSON.parse(text);
+      if (data && Array.isArray(data.subjects) && Array.isArray(data.chapters)) {
+        state = normalizeState(data);
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        invalidateNoteDates();
+      }
+    } else {
+      await writeToHandle(handle);
+    }
+    filePermissionGranted = true;
+    render();
+  } catch (e) { console.warn('恢复数据文件失败', e); }
+}
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') flushFileWrite(); });
+window.addEventListener('pagehide', flushFileWrite);
+
+/* ============ 提醒 ============ */
+function enableNotify(){
+  if (!('Notification' in window)) { toast('当前浏览器不支持桌面提醒'); return; }
+  Notification.requestPermission().then(function(p){
+    if (p === 'granted') {
+      state.settings.notify = true; save(); render();
+      new Notification('中医学习提醒', { body: '提醒已开启。每天打开工作台会提示待复习数量。' });
+    } else { toast('未获得通知权限，可在浏览器设置里开启'); }
+  });
+}
+function maybeNotify(){
+  if (!state.settings.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const due = dueChapters().length;
+  if (!due || state.lastNotify === todayStr()) return;
+  try {
+    new Notification('今天有 ' + due + ' 个知识点待复习', { body: '打开工作台，先清复习再学新的。' });
+    state.lastNotify = todayStr(); save();
+  } catch (e) {}
+}
+
+/* ============ 启动 ============ */
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+
+state = load();
+if (!state) { state = seed(); save(); }
+render();
+maybeNotify();
+restoreDataFile();
+if (cloudLoggedIn()) cloudSyncAfterLogin(true);
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden && cloudLoggedIn()) cloudSyncAfterLogin(true);
+});
+</script>
+</body>
+</html>
